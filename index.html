@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>浣熊自留地</title>
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    color-scheme: light;
+    --bg: #f7f3ec;
+    --card: #fffdf8;
+    --ink: #2e2a24;
+    --soft: #8b8275;
+    --line: #e4dbc8;
+    --accent: #b8503a;
+    --accent-ink: #fff8f2;
+    --code-bg: #efe9dc;
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #201d18;
+    --card: #2a2620;
+    --ink: #eae3d6;
+    --soft: #9d9486;
+    --line: #3c372e;
+    --accent: #e08a5f;
+    --accent-ink: #241a12;
+    --code-bg: #342f27;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.9;
+    transition: background .3s, color .3s;
+  }
+  a { color: inherit; }
+  .serif { font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    max-width: 720px; margin: 0 auto; padding: 12px 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand { font-size: 17px; font-weight: 700; text-decoration: none; letter-spacing: .06em; }
+  .brand:hover { color: var(--accent); }
+  .nav { display: flex; align-items: center; gap: 4px; }
+  .nav a {
+    text-decoration: none; font-size: 14px; color: var(--soft);
+    padding: 4px 10px; border-radius: 8px;
+  }
+  .nav a:hover { color: var(--ink); }
+  .nav a.active { color: var(--accent); font-weight: 600; }
+  .theme-btn {
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 8px; width: 32px; height: 30px; cursor: pointer; font-size: 14px;
+    margin-left: 6px;
+  }
+  .theme-btn:hover { border-color: var(--accent); }
+
+  .draftbar {
+    max-width: 720px; margin: 14px auto 0; padding: 10px 18px;
+    background: var(--card); border: 1px dashed var(--accent); border-radius: 10px;
+    font-size: 13.5px; color: var(--soft);
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .draftbar button {
+    border: 1px solid var(--line); background: transparent; color: var(--accent);
+    border-radius: 8px; padding: 3px 12px; cursor: pointer; font-size: 12.5px; font-family: inherit;
+  }
+
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 18px 64px; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  #app.fade { animation: fadeUp .25s ease; }
+  @media (prefers-reduced-motion: reduce) { #app.fade { animation: none; } }
+
+  .hero { text-align: center; padding: 52px 0 34px; }
+  .avatar {
+    width: 72px; height: 72px; margin: 0 auto 14px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 38px;
+  }
+  .hero h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: .1em; }
+  .motto { margin: 0 0 16px; color: var(--soft); font-size: 14px; letter-spacing: .05em; }
+  .socials { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .socials a {
+    font-size: 13px; text-decoration: none; color: var(--soft);
+    border: 1px solid var(--line); border-radius: 999px; padding: 3px 14px; background: var(--card);
+  }
+  .socials a:hover { color: var(--accent); border-color: var(--accent); }
+  .socials.left { justify-content: flex-start; }
+
+  .filterbar { display: flex; flex-direction: column; gap: 12px; margin: 6px 0 8px; }
+  .search {
+    width: 100%; padding: 9px 16px; font-size: 14px;
+    color: var(--ink); background: var(--card);
+    border: 1px solid var(--line); border-radius: 10px;
+    font-family: inherit;
+  }
+  .search:focus { outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 1px; }
+  .tagbar { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    border: 1px solid var(--line); background: var(--card); color: var(--soft);
+    font-size: 12.5px; padding: 2px 13px; border-radius: 999px; cursor: pointer; font-family: inherit;
+  }
+  .pill:hover { color: var(--accent); border-color: var(--accent); }
+  .pill.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+  .post { padding: 26px 0 24px; border-bottom: 1px dashed var(--line); }
+  .post:last-child { border-bottom: none; }
+  .meta { font-size: 13px; color: var(--soft); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .meta time { font-variant-numeric: tabular-nums; }
+  .taglink {
+    font-size: 12.5px; color: var(--soft); text-decoration: none;
+    border-bottom: 1px dotted var(--soft);
+  }
+  .taglink:hover { color: var(--accent); border-color: var(--accent); }
+  .post h2 { margin: 8px 0 6px; font-size: 20px; line-height: 1.5; }
+  .post h2 a { text-decoration: none; }
+  .post h2 a:hover { color: var(--accent); }
+  .badge {
+    display: inline-block; vertical-align: 3px; margin-left: 8px;
+    background: var(--accent); color: var(--accent-ink);
+    font-size: 11px; font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    padding: 1px 8px; border-radius: 999px; letter-spacing: .1em;
+  }
+  .summary { margin: 0 0 10px; color: var(--soft); font-size: 14.5px; }
+  .more { font-size: 14px; color: var(--accent); text-decoration: none; }
+  .more:hover { text-decoration: underline; }
+  .empty { padding: 48px 0; text-align: center; color: var(--soft); font-size: 14px; }
+
+  .article { padding-top: 40px; }
+  .posthead h1 { margin: 0 0 10px; font-size: 26px; line-height: 1.5; }
+  .posthead .meta { margin-bottom: 8px; }
+  .content { padding-top: 10px; font-size: 16.5px; }
+  .content p { margin: 14px 0; }
+  .content h2, .content h3, .content h4 { margin: 30px 0 12px; line-height: 1.5; }
+  .content h2 { font-size: 21px; }
+  .content h3 { font-size: 18px; }
+  .content img { max-width: 100%; border-radius: 10px; display: block; margin: 14px auto; }
+  .content blockquote {
+    margin: 18px 0; padding: 10px 18px;
+    border-left: 3px solid var(--accent);
+    background: var(--card); border-radius: 0 10px 10px 0;
+    color: var(--soft); font-size: 15.5px;
+  }
+  .content ul, .content ol { margin: 14px 0; padding-left: 24px; }
+  .content li { margin: 5px 0; }
+  .content code {
+    background: var(--code-bg); border-radius: 6px; padding: 1px 7px;
+    font-family: Consolas, "Courier New", monospace; font-size: 14px;
+  }
+  .content pre {
+    background: var(--code-bg); border-radius: 10px; padding: 14px 18px;
+    overflow-x: auto; line-height: 1.7; margin: 16px 0;
+  }
+  .content pre code { background: none; padding: 0; font-size: 13.5px; }
+  .content hr { border: none; border-top: 1px dashed var(--line); margin: 26px 0; }
+
+  .pn {
+    display: flex; justify-content: space-between; gap: 14px;
+    margin: 40px 0 10px; padding-top: 20px; border-top: 1px solid var(--line);
+  }
+  .pn-item { text-decoration: none; font-size: 13px; color: var(--soft); max-width: 48%; }
+  .pn-item b { display: block; color: var(--ink); font-size: 14.5px; margin-top: 3px; }
+  .pn-item:hover b { color: var(--accent); }
+  .pn-item.r { text-align: right; margin-left: auto; }
+  .back { display: inline-block; margin-top: 14px; font-size: 14px; color: var(--soft); text-decoration: none; }
+  .back:hover { color: var(--accent); }
+
+  .pagehead { padding: 44px 0 6px; }
+  .pagehead h1 { margin: 0; font-size: 24px; letter-spacing: .08em; }
+  .pagehead p { margin: 6px 0 0; color: var(--soft); font-size: 14px; }
+  .year { margin: 30px 0 4px; font-size: 20px; color: var(--accent); }
+  .year small { color: var(--soft); font-size: 13px; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; margin-left: 8px; }
+  .arch-row {
+    display: flex; gap: 16px; align-items: baseline;
+    padding: 9px 0; border-bottom: 1px dashed var(--line);
+  }
+  .arch-row time { color: var(--soft); font-size: 13.5px; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+  .arch-row a { text-decoration: none; font-size: 15.5px; }
+  .arch-row a:hover { color: var(--accent); }
+
+  .about-sec { margin-top: 30px; }
+  .about-sec h2 { font-size: 18px; margin: 0 0 8px; }
+  .about-sec .content { padding-top: 0; font-size: 15.5px; }
+  .now-list { list-style: none; padding: 0; margin: 0; }
+  .now-list li { padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 15px; display: flex; gap: 12px; }
+  .now-list li:last-child { border-bottom: none; }
+  .now-label { color: var(--soft); flex-shrink: 0; width: 5em; }
+  .friend { padding: 10px 0; border-bottom: 1px dashed var(--line); }
+  .friend:last-child { border-bottom: none; }
+  .friend a { text-decoration: none; font-weight: 600; }
+  .friend a:hover { color: var(--accent); }
+  .friend p { margin: 2px 0 0; font-size: 13.5px; color: var(--soft); }
+
+  footer {
+    max-width: 720px; margin: 0 auto; padding: 30px 18px 46px;
+    text-align: center; color: var(--soft); font-size: 12.5px; line-height: 2;
+    border-top: 1px solid var(--line);
+  }
+  footer a { color: var(--soft); }
+  footer a:hover { color: var(--accent); }
+
+  /* ---------- 管理面板 ---------- */
+  .admin {
+    position: fixed; inset: 0; z-index: 60;
+    background: var(--bg); overflow-y: auto;
+  }
+  .admin-inner { max-width: 780px; margin: 0 auto; padding: 30px 18px 90px; }
+  .admin-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .admin-head h2 { margin: 0; font-size: 22px; letter-spacing: .1em; }
+  .admin-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ad-note { margin: 12px 0 6px; color: var(--soft); font-size: 13px; line-height: 1.8; }
+  .ad-msg { display: block; color: var(--accent); font-size: 13px; min-height: 1.4em; }
+  .admin h3 { font-size: 17px; margin: 28px 0 4px; display: flex; align-items: center; gap: 12px; }
+  .frow { display: flex; gap: 14px; margin: 10px 0; }
+  .frow > label {
+    flex-shrink: 0; width: 118px; padding-top: 8px;
+    color: var(--soft); font-size: 13.5px; line-height: 1.5;
+  }
+  .frow > label small { opacity: .8; }
+  .tin, textarea.tin {
+    flex: 1; min-width: 0; padding: 8px 14px; font-size: 14px;
+    color: var(--ink); background: var(--card);
+    border: 1px solid var(--line); border-radius: 10px;
+    font-family: inherit; line-height: 1.8;
+  }
+  textarea.tin { resize: vertical; }
+  .tin:focus { outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 1px; }
+  .frow3 { display: flex; gap: 14px; flex-wrap: wrap; margin: 10px 0; }
+  .frow3 > div { flex: 1; min-width: 160px; display: flex; flex-direction: column; gap: 4px; }
+  .frow3 label { color: var(--soft); font-size: 13px; }
+  .frow3 .tin { width: 100%; }
+  .abtn {
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 9px; padding: 7px 16px; font-size: 13.5px; cursor: pointer; font-family: inherit;
+  }
+  .abtn:hover { border-color: var(--accent); color: var(--accent); }
+  .abtn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .abtn.primary:hover { color: var(--accent-ink); opacity: .92; }
+  .abtn.danger:hover { color: #c0392b; border-color: #c0392b; }
+  .abtn.xs { padding: 2px 10px; font-size: 12px; border-radius: 7px; }
+  .abtn.small { padding: 3px 12px; font-size: 12.5px; border-radius: 8px; }
+  .post-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 10px 2px; border-bottom: 1px dashed var(--line);
+  }
+  .pr-info b { font-size: 15px; display: block; }
+  .pr-info span { font-size: 12.5px; color: var(--soft); }
+  .pr-btns { display: flex; gap: 6px; flex-shrink: 0; }
+  .frow-actions { display: flex; gap: 10px; margin: 12px 0 4px; }
+  #adForm { border: 1px solid var(--line); border-radius: 12px; padding: 6px 18px 16px; margin-top: 12px; background: var(--card); }
+  .md-help { color: var(--soft); font-size: 12px; margin: 4px 0 0 132px; line-height: 1.8; }
+
+  @media (max-width: 520px) {
+    .topbar-inner { padding: 10px 14px; }
+    .hero h1 { font-size: 24px; }
+    .posthead h1 { font-size: 22px; }
+    .content { font-size: 16px; }
+    .nav a { padding: 4px 7px; }
+    .frow { flex-direction: column; gap: 4px; }
+    .frow > label { width: auto; padding-top: 0; }
+    .md-help { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand serif" id="brandName" href="#/">浣熊自留地</a>
+    <nav class="nav" aria-label="站内导航">
+      <a href="#/" data-nav="home">文章</a>
+      <a href="#/archive" data-nav="archive">归档</a>
+      <a href="#/about" data-nav="about">关于</a>
+      <button type="button" class="theme-btn" id="themeBtn" aria-label="切换深浅色">🌙</button>
+    </nav>
+  </div>
+</header>
+
+<div id="draftBar" class="draftbar" hidden>
+  <span>正在显示<b>本地草稿</b>——只有这台电脑的浏览器能看到。点「导出 blog-data.js」并替换旧文件（或在 GitHub 仓库网页上传替换），别人才能看到更新。</span>
+  <button type="button" id="draftReset">恢复正式版</button>
+</div>
+
+<main class="wrap">
+  <div id="app"></div>
+</main>
+
+<footer>
+  <div id="footText"></div>
+  <div id="openCount"></div>
+  <div><a href="#admin" id="adminLink">管理</a></div>
+</footer>
+
+<!-- 管理面板 -->
+<div id="adminPanel" class="admin" hidden>
+  <div class="admin-inner">
+    <div class="admin-head">
+      <h2 class="serif">管理面板</h2>
+      <div class="admin-actions">
+        <button type="button" class="abtn primary" id="adApply">✓ 应用并预览</button>
+        <button type="button" class="abtn" id="adExport">⬇ 导出 blog-data.js</button>
+        <button type="button" class="abtn" id="adImportBtn">📂 导入</button>
+        <button type="button" class="abtn" id="adReset">↩ 恢复正式版</button>
+        <button type="button" class="abtn" id="adClose">✕ 关闭</button>
+      </div>
+    </div>
+    <p class="ad-note">草稿只保存在这台电脑的浏览器里，别人看不到；「导出」会得到一份新的 blog-data.js，用它替换旧文件（本地替换，或在 GitHub 仓库网页上传替换）之后，世界才会更新。<span id="adMsg" role="alert"></span></p>
+
+    <h3 class="serif">站点信息</h3>
+    <div class="frow"><label>博客名</label><input class="tin" id="fName"></div>
+    <div class="frow"><label>头像（emoji）</label><input class="tin" id="fAvatar" maxlength="8"></div>
+    <div class="frow"><label>签名</label><input class="tin" id="fMotto"></div>
+    <div class="frow"><label>关于我</label><textarea class="tin" id="fAbout" rows="4"></textarea></div>
+    <div class="frow"><label>🎧 在听</label><input class="tin" id="fListen"></div>
+    <div class="frow"><label>📺 在看</label><input class="tin" id="fWatch"></div>
+    <div class="frow"><label>🎮 在玩</label><input class="tin" id="fPlay"></div>
+    <div class="frow"><label>🤔 在琢磨</label><input class="tin" id="fThink"></div>
+    <div class="frow"><label>社交链接<br><small>每行一条：名称 | 链接</small></label><textarea class="tin" id="fSocials" rows="3"></textarea></div>
+    <div class="frow"><label>友链<br><small>每行一条：名称 | 链接 | 描述</small></label><textarea class="tin" id="fLinks" rows="3"></textarea></div>
+
+    <h3 class="serif">文章 <button type="button" class="abtn small" id="adNew">＋ 新文章</button></h3>
+    <div id="adPostList"></div>
+    <div id="adForm" hidden>
+      <div class="frow"><label>标题</label><input class="tin" id="fTitle"></div>
+      <div class="frow3">
+        <div><label>日期</label><input class="tin" id="fDate" type="date"></div>
+        <div><label>标签（逗号分隔）</label><input class="tin" id="fTags"></div>
+        <div><label>摘要（选填）</label><input class="tin" id="fSummary"></div>
+      </div>
+      <div class="frow"><label>正文</label><textarea class="tin" id="fContent" rows="12"></textarea></div>
+      <p class="md-help">正文支持：# 小标题　**加粗**　*斜体*　&gt; 引用　- 列表　1. 列表　[链接](网址)　![图片](图片网址)　~~~代码块~~~　---</p>
+      <div class="frow-actions">
+        <button type="button" class="abtn primary" id="adSavePost">保存到列表</button>
+        <button type="button" class="abtn" id="adCancelPost">取消</button>
+      </div>
+    </div>
+  </div>
+  <input type="file" id="adFile" accept=".js,.json" hidden>
+</div>
+
+<script src="blog-data.js"></script>
+<script>
+(function () {
+  var app = document.getElementById('app');
+  var DKEY = 'blog_data_draft_v1';
+  var state = { q: '', tag: null };
+
+  /* ---------- 数据层：正式版 + 本地草稿 ---------- */
+  var draftData = null;
+  try {
+    var raw = localStorage.getItem(DKEY);
+    if (raw) draftData = JSON.parse(raw);
+  } catch (_) {}
+  function getData() { return draftData || window.BLOG_DATA; }
+  function refreshDraftBar() {
+    document.getElementById('draftBar').hidden = !draftData;
+  }
+  document.getElementById('draftReset').addEventListener('click', function () {
+    try { localStorage.removeItem(DKEY); } catch (_) {}
+    draftData = null;
+    refreshDraftBar();
+    route();
+  });
+  refreshDraftBar();
+
+  /* ---------- 主题 ---------- */
+  var themeBtn = document.getElementById('themeBtn');
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    themeBtn.textContent = t === 'dark' ? '☀️' : '🌙';
+  }
+  var saved = null;
+  try { saved = localStorage.getItem('blog_theme'); } catch (_) {}
+  applyTheme(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  themeBtn.addEventListener('click', function () {
+    var t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(t);
+    try { localStorage.setItem('blog_theme', t); } catch (_) {}
+  });
+
+  /* ---------- 门面 ---------- */
+  var fav = document.createElement('link');
+  fav.rel = 'icon';
+  fav.href = 'data:image/svg+xml,' + encodeURIComponent(
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>" + getData().site.avatar + "</text></svg>");
+  document.head.appendChild(fav);
+  document.getElementById('brandName').textContent = getData().site.name;
+  document.getElementById('footText').textContent = '© ' + new Date().getFullYear() + ' ' + getData().site.name + ' · 手写 HTML，无框架、无统计、无广告';
+  var n = 0;
+  try { n = parseInt(localStorage.getItem('blog_open_count') || '0', 10) || 0; } catch (_) {}
+  n += 1;
+  try { localStorage.setItem('blog_open_count', String(n)); } catch (_) {}
+  document.getElementById('openCount').textContent = '本站已被打开 ' + n + ' 次（其中至少一半是你自己）';
+
+  /* ---------- 转义 + 简易 Markdown ---------- */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function inline(s) {
+    return s
+      .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, '<img src="$2" alt="$1" loading="lazy">')
+      .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>');
+  }
+  function md(src) {
+    var lines = String(src || '').replace(/\r\n/g, '\n').split('\n');
+    var out = [], i = 0, inCode = false, buf = [], listType = null, m, mm;
+    function closeList() { if (listType) { out.push('</' + listType + '>'); listType = null; } }
+    while (i < lines.length) {
+      var line = lines[i];
+      if (/^(```|~~~)/.test(line)) {
+        if (inCode) { out.push('<pre><code>' + esc(buf.join('\n')) + '</code></pre>'); buf = []; inCode = false; }
+        else { closeList(); inCode = true; }
+        i++; continue;
+      }
+      if (inCode) { buf.push(line); i++; continue; }
+      if (/^\s*$/.test(line)) { closeList(); i++; continue; }
+      if (/^(-{3,}|\*{3,})\s*$/.test(line)) { closeList(); out.push('<hr>'); i++; continue; }
+      if (m = line.match(/^(#{1,4})\s+(.*)$/)) {
+        closeList();
+        var lv = Math.min(m[1].length + 1, 5);
+        out.push('<h' + lv + '>' + inline(esc(m[2])) + '</h' + lv + '>');
+        i++; continue;
+      }
+      if (m = line.match(/^>\s?(.*)$/)) {
+        closeList();
+        var q = [m[1]]; i++;
+        while (i < lines.length && (mm = lines[i].match(/^>\s?(.*)$/))) { q.push(mm[1]); i++; }
+        out.push('<blockquote>' + q.map(function (b) { return inline(esc(b)); }).join('<br>') + '</blockquote>');
+        continue;
+      }
+      if (m = line.match(/^[-*]\s+(.*)$/)) {
+        if (listType !== 'ul') { closeList(); out.push('<ul>'); listType = 'ul'; }
+        out.push('<li>' + inline(esc(m[1])) + '</li>'); i++; continue;
+      }
+      if (m = line.match(/^\d+[.、]\s+(.*)$/)) {
+        if (listType !== 'ol') { closeList(); out.push('<ol>'); listType = 'ol'; }
+        out.push('<li>' + inline(esc(m[1])) + '</li>'); i++; continue;
+      }
+      closeList();
+      var para = [line]; i++;
+      while (i < lines.length && !/^\s*$/.test(lines[i]) &&
+             !/^(#{1,4}\s|>|```|~~~|[-*]\s|\d+[.、]\s)/.test(lines[i]) &&
+             !/^(-{3,}|\*{3,})\s*$/.test(lines[i])) {
+        para.push(lines[i]); i++;
+      }
+      out.push('<p>' + para.map(function (b) { return inline(esc(b)); }).join('<br>') + '</p>');
+    }
+    closeList();
+    if (inCode) out.push('<pre><code>' + esc(buf.join('\n')) + '</code></pre>');
+    return out.join('\n');
+  }
+
+  function summaryOf(p) {
+    if (p.summary) return p.summary;
+    var line = String(p.content || '').split('\n').map(function (s) { return s.trim(); }).filter(function (s) {
+      return s && !/^(#|>|[-*]\s|~~~|```|\d+[.、]\s)/.test(s) && !/^(-{3,}|\*{3,})\s*$/.test(s);
+    })[0] || '';
+    var plain = line.replace(/\*\*|\*|`/g, '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
+    return plain.length > 72 ? plain.slice(0, 72) + '…' : plain;
+  }
+  function readMinutes(p) {
+    return Math.max(1, Math.round(String(p.content || '').replace(/\s/g, '').length / 450));
+  }
+  function isNewest(p) {
+    var max = '';
+    getData().posts.forEach(function (x) { if (x.date > max) max = x.date; });
+    return p.date === max;
+  }
+  function tagLinks(p) {
+    return (p.tags || []).map(function (t) {
+      return '<a class="taglink" href="#/" data-gotag="' + esc(t) + '">' + esc(t) + '</a>';
+    }).join('<span style="opacity:.4"> </span>');
+  }
+
+  /* ---------- 视图 ---------- */
+  function renderHome() {
+    var site = getData().site;
+    document.title = site.name;
+    setNav('home');
+    app.innerHTML =
+      '<section class="hero">' +
+        '<div class="avatar" aria-hidden="true">' + esc(site.avatar) + '</div>' +
+        '<h1 class="serif">' + esc(site.name) + '</h1>' +
+        '<p class="motto">' + esc(site.motto) + '</p>' +
+        '<div class="socials">' + (site.socials || []).map(function (s) {
+          return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.label) + '</a>';
+        }).join('') + '</div>' +
+      '</section>' +
+      '<div class="filterbar">' +
+        '<input id="searchBox" class="search" type="search" placeholder="搜搜站里有什么…" aria-label="搜索文章">' +
+        '<div id="tagbar" class="tagbar"></div>' +
+      '</div>' +
+      '<div id="postList"></div>';
+    var box = document.getElementById('searchBox');
+    box.value = state.q;
+    box.addEventListener('input', function (e) {
+      state.q = e.target.value.trim().toLowerCase();
+      drawList();
+    });
+    drawTags();
+    drawList();
+  }
+
+  function allTags() {
+    var seen = {}, arr = [];
+    getData().posts.forEach(function (p) { (p.tags || []).forEach(function (t) { if (!seen[t]) { seen[t] = 1; arr.push(t); } }); });
+    return arr;
+  }
+  function drawTags() {
+    var bar = document.getElementById('tagbar');
+    if (!bar) return;
+    var html = allTags().map(function (t) {
+      return '<button type="button" class="pill' + (t === state.tag ? ' on' : '') + '" data-t="' + esc(t) + '">' + esc(t) + '</button>';
+    }).join('');
+    if (state.tag) html += '<button type="button" class="pill on" data-t="">✕ 全部</button>';
+    bar.innerHTML = html;
+    bar.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.tag = b.getAttribute('data-t') || null;
+        drawTags(); drawList();
+      });
+    });
+  }
+  function filteredPosts() {
+    return getData().posts.map(function (p, i) { return { p: p, i: i }; }).filter(function (o) {
+      if (state.tag && (o.p.tags || []).indexOf(state.tag) === -1) return false;
+      if (state.q) {
+        var hay = (o.p.title + ' ' + (o.p.tags || []).join(' ') + ' ' + o.p.content).toLowerCase();
+        if (hay.indexOf(state.q) === -1) return false;
+      }
+      return true;
+    });
+  }
+  function drawList() {
+    var list = document.getElementById('postList');
+    if (!list) return;
+    var rows = filteredPosts();
+    if (!rows.length) {
+      list.innerHTML = '<div class="empty">没找到。要么真没有，要么是错别字。</div>';
+      return;
+    }
+    list.innerHTML = rows.map(function (o) {
+      return '<article class="post">' +
+        '<div class="meta"><time>' + esc(o.p.date) + '</time><span style="opacity:.4">·</span>' + tagLinks(o.p) + '</div>' +
+        '<h2 class="serif"><a href="#/post/' + o.i + '">' + esc(o.p.title) + '</a>' +
+        (isNewest(o.p) ? '<span class="badge">NEW</span>' : '') + '</h2>' +
+        '<p class="summary">' + esc(summaryOf(o.p)) + '</p>' +
+        '<a class="more" href="#/post/' + o.i + '">阅读全文 →</a>' +
+      '</article>';
+    }).join('');
+  }
+
+  function renderPost(idx) {
+    var p = getData().posts[idx];
+    if (!p) { location.hash = '#/'; return; }
+    document.title = p.title + ' · ' + getData().site.name;
+    setNav('home');
+    var posts = getData().posts;
+    var newer = posts[idx - 1], older = posts[idx + 1];
+    app.innerHTML =
+      '<article class="article">' +
+        '<header class="posthead">' +
+          '<h1 class="serif">' + esc(p.title) + '</h1>' +
+          '<div class="meta"><time>' + esc(p.date) + '</time><span style="opacity:.4">·</span>' +
+            String(p.content || '').length + ' 字<span style="opacity:.4">·</span>阅读约 ' + readMinutes(p) + ' 分钟' +
+            ((p.tags || []).length ? '<span style="opacity:.4">·</span>' + tagLinks(p) : '') + '</div>' +
+        '</header>' +
+        '<div class="content">' + md(p.content) + '</div>' +
+        '<nav class="pn">' +
+          (newer ? '<a class="pn-item" href="#/post/' + (idx - 1) + '">← 新一篇<b class="serif">' + esc(newer.title) + '</b></a>' : '<span></span>') +
+          (older ? '<a class="pn-item r" href="#/post/' + (idx + 1) + '">上一篇 →<b class="serif">' + esc(older.title) + '</b></a>' : '') +
+        '</nav>' +
+        '<a class="back" href="#/">← 回文章列表</a>' +
+      '</article>';
+  }
+
+  function renderArchive() {
+    document.title = '归档 · ' + getData().site.name;
+    setNav('archive');
+    var years = {};
+    getData().posts.forEach(function (p, i) {
+      var y = (p.date || '未知').slice(0, 4);
+      (years[y] = years[y] || []).push({ p: p, i: i });
+    });
+    var keys = Object.keys(years).sort().reverse();
+    app.innerHTML =
+      '<header class="pagehead"><h1 class="serif">归档</h1><p>一共塞了 ' + getData().posts.length + ' 篇，都在这儿了。</p></header>' +
+      keys.map(function (y) {
+        return '<h2 class="year serif">' + y + '<small>' + years[y].length + ' 篇</small></h2>' +
+          years[y].map(function (o) {
+            return '<div class="arch-row"><time>' + esc(o.p.date) + '</time><a href="#/post/' + o.i + '">' + esc(o.p.title) + '</a></div>';
+          }).join('');
+      }).join('');
+  }
+
+  function renderAbout() {
+    var site = getData().site;
+    document.title = '关于 · ' + site.name;
+    setNav('about');
+    var nowKeys = { listening: '🎧 在听', watching: '📺 在看', playing: '🎮 在玩', thinking: '🤔 在琢磨' };
+    app.innerHTML =
+      '<header class="pagehead"><h1 class="serif">关于</h1><p>这地方是我自己的，所以想塞什么就塞什么。</p></header>' +
+      '<section class="about-sec"><h2 class="serif">我</h2><div class="content">' + md(site.about) + '</div></section>' +
+      '<section class="about-sec"><h2 class="serif">最近在</h2><ul class="now-list">' +
+        Object.keys(site.now || {}).map(function (k) {
+          return '<li><span class="now-label">' + (nowKeys[k] || k) + '</span><span>' + esc(site.now[k]) + '</span></li>';
+        }).join('') +
+      '</ul></section>' +
+      '<section class="about-sec"><h2 class="serif">联系我</h2><div class="socials left">' +
+        (site.socials || []).map(function (s) {
+          return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.label) + '</a>';
+        }).join('') +
+      '</div></section>' +
+      '<section class="about-sec"><h2 class="serif">友链</h2>' +
+        (site.links || []).map(function (l) {
+          return '<div class="friend"><a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.name) + '</a><p>' + esc(l.desc) + '</p></div>';
+        }).join('') +
+      '</section>';
+  }
+
+  function setNav(key) {
+    document.querySelectorAll('.nav a').forEach(function (a) {
+      a.classList.toggle('active', a.getAttribute('data-nav') === key);
+    });
+  }
+
+  function route() {
+    var h = location.hash;
+    if (h.indexOf('#/post/') === 0) renderPost(parseInt(h.slice(7), 10));
+    else if (h === '#/archive') renderArchive();
+    else if (h === '#/about') renderAbout();
+    else renderHome();
+    window.scrollTo(0, 0);
+    app.classList.remove('fade');
+    void app.offsetWidth;
+    app.classList.add('fade');
+  }
+
+  app.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-gotag]');
+    if (!el) return;
+    state.tag = el.getAttribute('data-gotag');
+    if (location.hash === '#/' || location.hash === '') route();
+    else location.hash = '#/';
+  });
+
+  window.addEventListener('hashchange', function () {
+    if (location.hash === '#admin') { location.hash = prevHash || '#/'; openAdmin(); return; }
+    prevHash = location.hash;
+    route();
+  });
+  var prevHash = location.hash || '#/';
+  document.getElementById('adminLink').addEventListener('click', function (e) {
+    e.preventDefault();
+    openAdmin();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !document.getElementById('adminPanel').hidden) closeAdmin();
+  });
+
+  /* ---------- 管理面板 ---------- */
+  var panel = document.getElementById('adminPanel');
+  var mem = null, editingIdx = -1, msgTimer = null;
+
+  function $id(id) { return document.getElementById(id); }
+  function msg(text) {
+    $id('adMsg').textContent = text;
+    clearTimeout(msgTimer);
+    msgTimer = setTimeout(function () { $id('adMsg').textContent = ''; }, 5000);
+  }
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  function openAdmin() {
+    mem = clone(getData());
+    editingIdx = -1;
+    $id('adForm').hidden = true;
+    fillSiteFields();
+    renderAdPosts();
+    panel.hidden = false;
+  }
+  function closeAdmin() {
+    panel.hidden = true;
+    if (location.hash === '#admin') { history.replaceState(null, '', prevHash || '#/'); }
+  }
+  function fillSiteFields() {
+    var s = mem.site;
+    $id('fName').value = s.name || '';
+    $id('fAvatar').value = s.avatar || '';
+    $id('fMotto').value = s.motto || '';
+    $id('fAbout').value = s.about || '';
+    var now = s.now || {};
+    $id('fListen').value = now.listening || '';
+    $id('fWatch').value = now.watching || '';
+    $id('fPlay').value = now.playing || '';
+    $id('fThink').value = now.thinking || '';
+    $id('fSocials').value = (s.socials || []).map(function (x) { return x.label + ' | ' + x.url; }).join('\n');
+    $id('fLinks').value = (s.links || []).map(function (x) { return x.name + ' | ' + x.url + ' | ' + (x.desc || ''); }).join('\n');
+  }
+  function normUrl(u) {
+    u = u.trim();
+    if (!u) return '';
+    if (/^(https?:|mailto:)/i.test(u)) return u;
+    return 'https://' + u;
+  }
+  function readSiteFields() {
+    var s = mem.site;
+    s.name = $id('fName').value.trim() || '我的博客';
+    s.avatar = $id('fAvatar').value.trim() || '📝';
+    s.motto = $id('fMotto').value.trim();
+    s.about = $id('fAbout').value;
+    s.now = {
+      listening: $id('fListen').value.trim(),
+      watching: $id('fWatch').value.trim(),
+      playing: $id('fPlay').value.trim(),
+      thinking: $id('fThink').value.trim()
+    };
+    s.socials = $id('fSocials').value.split('\n').map(function (l) { return l.trim(); }).filter(Boolean).map(function (l) {
+      var parts = l.split('|').map(function (x) { return x.trim(); });
+      return { label: parts[0] || '', url: normUrl(parts[1] || '') };
+    }).filter(function (x) { return x.label && x.url; });
+    s.links = $id('fLinks').value.split('\n').map(function (l) { return l.trim(); }).filter(Boolean).map(function (l) {
+      var parts = l.split('|').map(function (x) { return x.trim(); });
+      return { name: parts[0] || '', url: normUrl(parts[1] || ''), desc: parts[2] || '' };
+    }).filter(function (x) { return x.name && x.url; });
+  }
+  function renderAdPosts() {
+    var box = $id('adPostList');
+    box.innerHTML = mem.posts.map(function (p, i) {
+      return '<div class="post-row">' +
+        '<div class="pr-info"><b>' + esc(p.title) + '</b><span>' + esc(p.date) + ' · ' + esc((p.tags || []).join(' / ')) + '</span></div>' +
+        '<div class="pr-btns">' +
+          '<button type="button" class="abtn xs" data-act="edit" data-i="' + i + '">编辑</button>' +
+          '<button type="button" class="abtn xs" data-act="up" data-i="' + i + '"' + (i === 0 ? ' disabled' : '') + '>上移</button>' +
+          '<button type="button" class="abtn xs danger" data-act="del" data-i="' + i + '">删除</button>' +
+        '</div></div>';
+    }).join('') || '<p class="ad-note">还没有文章，点「＋ 新文章」写第一篇。</p>';
+  }
+  $id('adPostList').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-act]');
+    if (!b) return;
+    var i = parseInt(b.getAttribute('data-i'), 10);
+    var act = b.getAttribute('data-act');
+    if (act === 'edit') {
+      editingIdx = i;
+      var p = mem.posts[i];
+      $id('fTitle').value = p.title;
+      $id('fDate').value = p.date;
+      $id('fTags').value = (p.tags || []).join('，');
+      $id('fSummary').value = p.summary || '';
+      $id('fContent').value = p.content || '';
+      $id('adForm').hidden = false;
+      $id('adForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (act === 'up') {
+      if (i > 0) {
+        var t = mem.posts[i - 1]; mem.posts[i - 1] = mem.posts[i]; mem.posts[i] = t;
+        renderAdPosts();
+      }
+    } else if (act === 'del') {
+      if (confirm('删掉《' + mem.posts[i].title + '》？')) {
+        mem.posts.splice(i, 1);
+        renderAdPosts();
+        msg('已删除（还没保存草稿，反悔就点「关闭」）。');
+      }
+    }
+  });
+  $id('adNew').addEventListener('click', function () {
+    editingIdx = -1;
+    $id('fTitle').value = '';
+    $id('fDate').value = today();
+    $id('fTags').value = '';
+    $id('fSummary').value = '';
+    $id('fContent').value = '';
+    $id('adForm').hidden = false;
+    $id('fTitle').focus();
+  });
+  $id('adCancelPost').addEventListener('click', function () {
+    editingIdx = -1;
+    $id('adForm').hidden = true;
+  });
+  $id('adSavePost').addEventListener('click', function () {
+    var title = $id('fTitle').value.trim();
+    var content = $id('fContent').value;
+    if (!title) { msg('文章得有个标题。'); return; }
+    if (!content.trim()) { msg('正文空空如也，写点什么吧。'); return; }
+    var p = {
+      title: title,
+      date: $id('fDate').value || today(),
+      tags: $id('fTags').value.split(/[，,]/).map(function (x) { return x.trim(); }).filter(Boolean),
+      content: content.replace(/\r\n/g, '\n')
+    };
+    var sm = $id('fSummary').value.trim();
+    if (sm) p.summary = sm;
+    if (editingIdx >= 0) mem.posts[editingIdx] = p;
+    else mem.posts.unshift(p);
+    editingIdx = -1;
+    $id('adForm').hidden = true;
+    renderAdPosts();
+    msg('已放进列表。别忘了点上面的「应用并预览」或「导出」。');
+  });
+  $id('adApply').addEventListener('click', function () {
+    readSiteFields();
+    try {
+      localStorage.setItem(DKEY, JSON.stringify(mem));
+    } catch (_) { msg('保存草稿失败（浏览器限制）。'); return; }
+    draftData = clone(mem);
+    refreshDraftBar();
+    closeAdmin();
+    route();
+    msg('');
+  });
+  $id('adExport').addEventListener('click', function () {
+    readSiteFields();
+    var text = '/* 由管理面板导出 · 想手改也可以，结构见下方对象 */\nwindow.BLOG_DATA = ' + JSON.stringify(mem, null, 2) + ';\n';
+    var blob = new Blob([text], { type: 'text/javascript;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'blog-data.js';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000);
+    msg('已下载 blog-data.js —— 用它替换旧文件（GitHub 上传替换后约一分钟生效）。');
+  });
+  $id('adImportBtn').addEventListener('click', function () { $id('adFile').click(); });
+  $id('adFile').addEventListener('change', function () {
+    var f = this.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var text = String(reader.result);
+        var s = text.indexOf('{'), e = text.lastIndexOf('}');
+        if (s === -1 || e === -1 || e <= s) throw new Error('没找到内容');
+        var obj = JSON.parse(text.slice(s, e + 1));
+        if (!obj || !obj.site || !Array.isArray(obj.posts)) throw new Error('结构不像博客数据');
+        mem = obj;
+        fillSiteFields();
+        renderAdPosts();
+        msg('导入成功！确认没问题后点「应用并预览」或「导出」。');
+      } catch (err) {
+        msg('导入失败：' + err.message + '（建议用导出的文件来导入）。');
+      }
+      $id('adFile').value = '';
+    };
+    reader.readAsText(f, 'utf-8');
+  });
+  $id('adReset').addEventListener('click', function () {
+    try { localStorage.removeItem(DKEY); } catch (_) {}
+    draftData = null;
+    mem = clone(window.BLOG_DATA);
+    fillSiteFields();
+    renderAdPosts();
+    refreshDraftBar();
+    msg('已恢复为文件里的正式版。');
+  });
+  $id('adClose').addEventListener('click', closeAdmin);
+
+  route();
+})();
+</script>
+</body>
+</html>

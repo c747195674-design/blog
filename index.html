@@ -6,7 +6,9 @@
 <title>浣熊自留地</title>
 <style>
   * { box-sizing: border-box; }
-  :root {
+  /* 四种时间主题：清晨 / 白天 / 傍晚 / 夜晚，JS 按钟点自动切换 */
+  :root,
+  [data-theme="day"] {
     color-scheme: light;
     --bg: #f7f3ec;
     --card: #fffdf8;
@@ -16,8 +18,36 @@
     --accent: #b8503a;
     --accent-ink: #fff8f2;
     --code-bg: #efe9dc;
+    --bg-image: radial-gradient(rgba(60, 49, 34, .05) 1px, transparent 1.4px);
+    --bg-size: 26px 26px;
   }
-  [data-theme="dark"] {
+  [data-theme="dawn"] {
+    color-scheme: light;
+    --bg: #faeede;
+    --card: #fff8ec;
+    --ink: #3e3226;
+    --soft: #96826d;
+    --line: #ecd9bd;
+    --accent: #d97a3f;
+    --accent-ink: #fff6ec;
+    --code-bg: #f2e2cb;
+    --bg-image: linear-gradient(180deg, rgba(255, 166, 99, .22), rgba(255, 166, 99, 0) 46%);
+    --bg-size: 100% 100%;
+  }
+  [data-theme="dusk"] {
+    color-scheme: light;
+    --bg: #f2e3da;
+    --card: #fff6ef;
+    --ink: #382c26;
+    --soft: #968074;
+    --line: #e6cfbf;
+    --accent: #b34a2e;
+    --accent-ink: #fff3ea;
+    --code-bg: #ecd9c9;
+    --bg-image: linear-gradient(180deg, rgba(255, 110, 70, .16), rgba(255, 110, 70, 0) 50%);
+    --bg-size: 100% 100%;
+  }
+  [data-theme="night"] {
     color-scheme: dark;
     --bg: #201d18;
     --card: #2a2620;
@@ -27,15 +57,21 @@
     --accent: #e08a5f;
     --accent-ink: #241a12;
     --code-bg: #342f27;
+    --bg-image: radial-gradient(rgba(255, 255, 255, .13) 1.2px, transparent 1.8px),
+                radial-gradient(rgba(255, 214, 140, .10) 1px, transparent 1.6px);
+    --bg-size: 130px 130px, 80px 80px;
   }
   body {
     margin: 0;
     background: var(--bg);
+    background-image: var(--bg-image, none);
+    background-size: var(--bg-size, auto);
+    background-attachment: fixed;
     color: var(--ink);
     font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
     font-size: 16px;
     line-height: 1.9;
-    transition: background .3s, color .3s;
+    transition: background .5s, color .5s;
   }
   a { color: inherit; }
   .serif { font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; }
@@ -83,7 +119,19 @@
   #app.fade { animation: fadeUp .25s ease; }
   @media (prefers-reduced-motion: reduce) { #app.fade { animation: none; } }
 
-  .hero { text-align: center; padding: 52px 0 34px; }
+  .hero { position: relative; text-align: center; padding: 52px 0 34px; }
+  .sky {
+    position: absolute; top: 2px; right: 5%;
+    display: flex; align-items: flex-start; gap: 4px;
+    pointer-events: none;
+  }
+  .sky-main { font-size: 36px; line-height: 1; animation: skyBob 6s ease-in-out infinite; }
+  .sky-extra { font-size: 15px; line-height: 1; opacity: .85; }
+  .sky-x1 { margin-top: 26px; }
+  .sky-x2 { margin-top: 8px; }
+  .sky-x3 { margin-top: 34px; font-size: 11px; }
+  @keyframes skyBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+  @media (prefers-reduced-motion: reduce) { .sky-main { animation: none; } }
   .avatar {
     width: 72px; height: 72px; margin: 0 auto 14px;
     background: var(--card); border: 1px solid var(--line); border-radius: 50%;
@@ -135,6 +183,7 @@
   }
   .summary { margin: 0 0 10px; color: var(--soft); font-size: 14.5px; }
   .more { font-size: 14px; color: var(--accent); text-decoration: none; }
+  button.more { background: none; border: none; padding: 0; font-family: inherit; cursor: pointer; }
   .more:hover { text-decoration: underline; }
   .empty { padding: 48px 0; text-align: center; color: var(--soft); font-size: 14px; }
 
@@ -211,6 +260,133 @@
   footer a { color: var(--soft); }
   footer a:hover { color: var(--accent); }
 
+  /* ---------- 馊主意研究所 ---------- */
+  .sou-box { margin-top: 6px; }
+  .sou-form-row { display: flex; gap: 10px; margin: 14px 0 0; flex-wrap: wrap; }
+  .sou-input {
+    flex: 1; min-width: 0; padding: 11px 14px; font-size: 16px;
+    color: var(--ink); background: var(--card);
+    border: 1px solid var(--line); border-radius: 10px; font-family: inherit;
+  }
+  .sou-input:focus { outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 1px; }
+  .sou-input::placeholder { color: var(--soft); opacity: .7; }
+  .sou-btn {
+    border: none; border-radius: 10px; padding: 11px 20px;
+    font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit;
+    background: var(--accent); color: var(--accent-ink);
+  }
+  .sou-btn:hover { opacity: .92; }
+  .sou-btn.ghost {
+    background: transparent; border: 1px solid var(--line);
+    color: var(--ink); padding: 8px 16px; font-size: 14px; font-weight: 400;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .sou-btn.ghost:hover { color: var(--accent); border-color: var(--accent); }
+  .sou-err { color: var(--accent); font-size: 13px; margin: 8px 2px 0; }
+  .sou-quip { color: var(--soft); font-size: 13px; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; }
+  .rx {
+    position: relative; margin-top: 26px;
+    background: var(--card);
+    border: 1px solid var(--line); border-radius: 14px;
+    padding: 30px 28px 22px;
+    box-shadow: 0 12px 28px rgba(60, 49, 34, .12);
+    font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  }
+  .rx .tear { position: absolute; top: 13px; left: 16px; right: 16px; border-top: 2px dashed var(--line); }
+  .rx .tear span {
+    position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+    background: var(--card); padding: 0 10px; color: var(--soft); font-size: 14px; line-height: 1;
+  }
+  .rx .seal {
+    position: absolute; top: -16px; right: 18px;
+    width: 76px; height: 76px;
+    border: 3px solid color-mix(in srgb, var(--accent) 70%, transparent);
+    border-radius: 50%;
+    color: color-mix(in srgb, var(--accent) 80%, transparent);
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; font-weight: 700; font-size: 19px; line-height: 1.35; letter-spacing: .1em;
+    transform: rotate(-12deg);
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+    background: color-mix(in srgb, var(--card) 55%, transparent);
+  }
+  .rx-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .rx-title { color: var(--accent); font-size: 21px; font-weight: 700; letter-spacing: .4em; }
+  .rx-no { color: var(--soft); font-size: 13px; letter-spacing: .05em; }
+  .rx-row { margin: 16px 0 0; font-size: 15px; line-height: 1.8; }
+  .rx-label { color: var(--accent); font-weight: 700; margin-right: .6em; }
+  .idea {
+    margin: 6px 0 0; padding: 13px 15px;
+    font-size: 18px; line-height: 1.9;
+    background: color-mix(in srgb, var(--accent) 7%, transparent);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+  }
+  .rx-small { font-size: 14px; }
+  .sou-sour { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .stars { color: var(--accent); font-size: 18px; letter-spacing: 3px; }
+  #souPercent { font-weight: 700; color: var(--accent); font-size: 15px; }
+  .rx-sign { margin: 18px 0 0; text-align: right; color: var(--soft); font-size: 13px; }
+  .sou-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 16px; }
+  .sou-count { margin: 14px 0 0; color: var(--soft); font-size: 12.5px; line-height: 1.9; }
+  @keyframes rxPop { from { transform: translateY(10px); opacity: .35; } to { transform: none; opacity: 1; } }
+  .rx.pop { animation: rxPop .35s ease; }
+  @media (prefers-reduced-motion: reduce) { .rx.pop { animation: none; } }
+  @media (max-width: 520px) {
+    .rx { padding: 26px 18px 18px; }
+    .rx .seal { width: 62px; height: 62px; font-size: 15px; top: -13px; }
+    .idea { font-size: 16px; }
+    .sou-btn { width: 100%; }
+  }
+
+  /* ---------- 奇门遁甲 ---------- */
+  .qm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  .qm-cell {
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--line); border-radius: 10px;
+    padding: 8px 10px; min-height: 108px;
+    font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  }
+  .qm-cell.ys { border: 1.5px solid var(--accent); }
+  .qm-cell.center { opacity: .8; }
+  .qm-badge {
+    position: absolute; top: -9px; left: 8px;
+    background: var(--accent); color: var(--accent-ink);
+    font-size: 11px; padding: 0 7px; border-radius: 999px; line-height: 1.6;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .qm-mark { position: absolute; top: 6px; right: 8px; font-size: 11px; color: var(--accent); }
+  .qm-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; color: var(--soft); }
+  .qm-gua { font-size: 15px; }
+  .qm-god { font-size: 12px; color: var(--soft); margin-top: 3px; }
+  .qm-star { font-size: 14px; margin-top: 2px; }
+  .qm-door {
+    display: inline-block; font-size: 13px; font-weight: 700; color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    border-radius: 6px; padding: 0 6px; margin-top: 3px;
+  }
+  .qm-gan { font-size: 15px; letter-spacing: 1px; margin-top: 4px; }
+  .qm-gan b { color: var(--accent); font-weight: 700; }
+  .qm-gan span { color: var(--soft); font-size: 13px; }
+  .qm-info { font-size: 13.5px; color: var(--soft); margin: 16px 0 0; line-height: 1.9; }
+  @media (max-width: 520px) {
+    .qm-cell { min-height: 92px; padding: 6px 8px; }
+    .qm-gan { font-size: 13px; }
+    .qm-star { font-size: 12.5px; }
+    .qm-door { font-size: 11.5px; padding: 0 4px; }
+  }
+
+  /* ---------- AI 解卦 ---------- */
+  .ai-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .ai-state { font-size: 12.5px; color: var(--soft); }
+  .ai-panel { margin-top: 10px; border: 1px dashed var(--line); border-radius: 10px; padding: 12px 14px; background: var(--card); }
+  .ai-panel .frow2 { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
+  .ai-panel label { font-size: 12.5px; color: var(--soft); }
+  .ai-note { color: var(--soft); font-size: 12px; line-height: 1.8; margin: 8px 0 0; }
+  #aiResult { margin-top: 14px; white-space: pre-wrap; }
+  .sou-btn.xs { padding: 4px 12px; font-size: 12.5px; border-radius: 8px; }
+  .sou-btn[disabled] { opacity: .6; cursor: wait; }
+
   /* ---------- 管理面板 ---------- */
   .admin {
     position: fixed; inset: 0; z-index: 60;
@@ -268,6 +444,8 @@
     .posthead h1 { font-size: 22px; }
     .content { font-size: 16px; }
     .nav a { padding: 4px 7px; }
+    .sky { top: -6px; right: 2%; }
+    .sky-main { font-size: 28px; }
     .frow { flex-direction: column; gap: 4px; }
     .frow > label { width: auto; padding-top: 0; }
     .md-help { margin-left: 0; }
@@ -281,6 +459,8 @@
     <nav class="nav" aria-label="站内导航">
       <a href="#/" data-nav="home">文章</a>
       <a href="#/archive" data-nav="archive">归档</a>
+      <a href="#/sou" data-nav="sou">研究所</a>
+      <a href="#/qimen" data-nav="qimen">奇门</a>
       <a href="#/about" data-nav="about">关于</a>
       <button type="button" class="theme-btn" id="themeBtn" aria-label="切换深浅色">🌙</button>
     </nav>
@@ -355,6 +535,10 @@
   var app = document.getElementById('app');
   var DKEY = 'blog_data_draft_v1';
   var state = { q: '', tag: null };
+  /* AI 公共通道说明：免费 Key 已直接内置在下方 QM_AI_BUILTIN 里，所有访客开箱即用。
+     若想改走自己的 Cloudflare Worker 代理（注意 workers.dev 在国内被墙，需绑定自定义域名），
+     可把代理地址填到 QM_AI_PROXY。 */
+  var QM_AI_PROXY = '';
 
   /* ---------- 数据层：正式版 + 本地草稿 ---------- */
   var draftData = null;
@@ -374,19 +558,59 @@
   });
   refreshDraftBar();
 
-  /* ---------- 主题 ---------- */
+  /* ---------- 时间主题：颜色和图案跟着钟点走 ---------- */
   var themeBtn = document.getElementById('themeBtn');
-  function applyTheme(t) {
-    document.documentElement.setAttribute('data-theme', t);
-    themeBtn.textContent = t === 'dark' ? '☀️' : '🌙';
+  var MODES = ['auto', 'day', 'night'];
+  var MODE_LABEL = { auto: '自动', day: '日间', night: '夜间' };
+  var SKY = {
+    dawn: { main: '🌅', extra: ['☕', '🌤'] },
+    day: { main: '☀️', extra: ['☁️'] },
+    dusk: { main: '🌇', extra: ['🌆', '🍷'] },
+    night: { main: '🌙', extra: ['✨', '⭐', '✨'] }
+  };
+  var timeMode = 'auto';
+  try {
+    var oldTheme = localStorage.getItem('blog_theme');
+    timeMode = localStorage.getItem('blog_time_mode') ||
+      (oldTheme === 'dark' ? 'night' : oldTheme === 'light' ? 'day' : 'auto');
+    if (oldTheme) localStorage.removeItem('blog_theme');
+  } catch (_) {}
+
+  function hourTheme(h) {
+    if (h >= 5 && h < 8) return 'dawn';
+    if (h >= 8 && h < 17) return 'day';
+    if (h >= 17 && h < 20) return 'dusk';
+    return 'night';
   }
-  var saved = null;
-  try { saved = localStorage.getItem('blog_theme'); } catch (_) {}
-  applyTheme(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  function resolvedTheme() {
+    if (timeMode === 'day') return 'day';
+    if (timeMode === 'night') return 'night';
+    return hourTheme(new Date().getHours());
+  }
+  function skyHTML(t) {
+    var s = SKY[t] || SKY.day;
+    var extra = (s.extra || []).map(function (e, i) {
+      return '<span class="sky-extra sky-x' + (i + 1) + '">' + e + '</span>';
+    }).join('');
+    return '<span class="sky-main">' + s.main + '</span>' + extra;
+  }
+  function applyTime() {
+    var t = resolvedTheme();
+    document.documentElement.setAttribute('data-theme', t);
+    themeBtn.textContent = timeMode === 'auto' ? '🕐' : (timeMode === 'day' ? '☀️' : '🌙');
+    themeBtn.setAttribute('aria-label', '切换主题模式（当前：' + MODE_LABEL[timeMode] + '）');
+    var box = document.getElementById('skyBox');
+    if (box) box.innerHTML = skyHTML(t);
+    var fav = document.querySelector('link[rel="icon"]');
+    if (fav) fav.href = 'data:image/svg+xml,' + encodeURIComponent(
+      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>" + SKY[t].main + "</text></svg>");
+  }
+  applyTime();
+  setInterval(applyTime, 30000);
   themeBtn.addEventListener('click', function () {
-    var t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    applyTheme(t);
-    try { localStorage.setItem('blog_theme', t); } catch (_) {}
+    timeMode = MODES[(MODES.indexOf(timeMode) + 1) % MODES.length];
+    try { localStorage.setItem('blog_time_mode', timeMode); } catch (_) {}
+    applyTime();
   });
 
   /* ---------- 门面 ---------- */
@@ -493,6 +717,7 @@
     setNav('home');
     app.innerHTML =
       '<section class="hero">' +
+        '<div class="sky" aria-hidden="true" id="skyBox">' + skyHTML(document.documentElement.getAttribute('data-theme') || 'day') + '</div>' +
         '<div class="avatar" aria-hidden="true">' + esc(site.avatar) + '</div>' +
         '<h1 class="serif">' + esc(site.name) + '</h1>' +
         '<p class="motto">' + esc(site.motto) + '</p>' +
@@ -632,6 +857,1071 @@
       '</section>';
   }
 
+  /* ---------- 馊主意研究所 ---------- */
+  var SOU = {
+    templates: [
+      '我的方案很简单：把「{T}」设成手机锁屏密码。一天解锁八十次，要么烦到自动放弃，要么肌肉记忆替你执行，反正都算解决。',
+      '建议先给{T}写一封手写情书，投入邮筒。等它回信——一般三天内会托梦给你。托不到就再等三天，反正你也没别的计划。',
+      '经本所连夜测算，{T}的正确打开方式是：先做一百个俯卧撑。做不完，说明{T}是体力问题；做完了，说明你根本没空想{T}。双结局，皆大欢喜。',
+      '把{T}外包给你家路由器。它天天接触全网信息，还自带重启功能，是当代最有资格对{T}发表意见的长辈。记得联网问，别断网。',
+      '把{T}拆成三步：第一步，睡一觉；第二步，把第一步再睡一遍；第三步，醒来你已经忘了{T}是什么。问题没解决，但你自由了。',
+      '{T}之前必须掷六枚硬币。正面少于六枚，说明天意让你再想想；全是正面，说明硬币有问题——先换一副硬币，改日再议。',
+      '发一条仅自己可见的朋友圈：「关于{T}，我决定了」。你会发现决定什么根本不重要，发朋友圈的快乐已经覆盖{T}带来的全部焦虑。',
+      '给{T}办一场体面的告别仪式：点蜡烛、切蛋糕、唱一首《朋友再见》。仪式感到位之后，{T}就不好意思再找你了——你都跟它告过别了。',
+      '写一张「{T}怎么办？」的纸条放在猫面前，猫踩出的爪印就是答案。没有猫的话，说明你连{T}都解决不了，先养猫，再回来问{T}。',
+      '{T}的关键在于时辰。建议每天凌晨三点起来观察一次，连续七天。你大概率起不来，{T}会因长期缺乏关注而自动萎缩。',
+      '据大数据统计，纠结{T}的人都有一个共同点：手指太多。每天缠住一根手指不用，坚持七天，执念会随着功能减少一起消失。',
+      '给{T}建一张一百行的Excel优缺点表，然后一口气把滚轮滚到底。你会发现自己更晕了——而晕，就是命运在提示你别算了。',
+      '把{T}讲给小区保安听。他会说：想开点。你以为他在劝你，其实这三个字就是解药本身，免费，还包夜间照明。',
+      '买一箱快乐水，每喝一罐就对着窗外大喊一声「{T}算个啥」。一箱喝完，嗓子哑了，{T}还在，但你们的地位关系已经变了。',
+      '把{T}写在气球上，吹大，不扎口也不捏，任它满屋乱飞。气球最后停在哪，你就去哪。人挪活，{T}凉。',
+      '成立一个{T}专项小组：组长是你，组员也是你。每周三次例会，会议纪要统一写「讨论充分，暂不推进」，三个月后自动结项。',
+      '根据熵增定律，{T}放着不管只会更乱。所以现在就别管了，等它乱到极致会自发产生新秩序——那时的你等于白捡一个答案。',
+      '本所周易部测算过了：{T}属于「想多了」卦，卦辞只有四个字：先吃顿好的。没有一顿火锅解决不了的{T}，如果有，就两顿。',
+      '记住黄金法则：永远不要在周二处理{T}。周二是全星期最没资质的一天。改到周六再定，就算错了，也错得像你自愿的。',
+      '给{T}建一个共享文档，权限设为「所有人可评论」，链接发到家族群。你收不到答案，但会在热闹里把{T}忘得干干净净。',
+      '每天给{T}写一篇日记，坚持一个月。写到第二十天左右你就会懒得写——恭喜，你连日记都懒得写，{T}自然更排不上号了。',
+      '把{T}念给洗衣机听，选「轻柔」档。四十分钟后它甩干完毕，也顺便替你把{T}甩干了。这是家里唯一肯替你干活的电器，要尊重。'
+    ],
+    usages: [
+      '睡前口服，温水送服，服药期间忌正经。',
+      '每日三次，饭后服用，七天为一个疗程，好了也别停。',
+      '一经采纳，立即执行，切勿咨询第二个人的意见。',
+      '外用。均匀涂抹于纠结处，轻揉至放弃思考。',
+      '凌晨一点使用效果最佳；白天使用会清醒，影响药效。',
+      '使用前摇匀，深呼吸一口气读完，中途暂停会漏气。',
+      '独自使用效果翻倍并伴随轻微上头；与朋友共用效果减半并伴随大笑。',
+      '本品遇理性失效，遇纠结增效，请存放于犹豫不决处。'
+    ],
+    effects: [
+      '常见：假性通透、深夜笑出声、突然不想解决任何问题。',
+      '偶见：误以为自己想通了、对原问题产生陌生感。',
+      '罕见：问题自行离家出走，一去不返。',
+      '可能出现拍大腿动作，次数因人而异，属正常药理反应。',
+      '个别人服药后开始给朋友开方，具有传染性。',
+      '长期使用可能形成依赖：遇事第一反应是来这儿开方。',
+      '偶发精力旺盛、逢人就推销本方等症状，请酌情炫耀。'
+    ],
+    doctors: [
+      '王半仙 · 馊学院终身教授',
+      '李不靠谱 · 糊弄学博士后',
+      '张歪歪 · 国际馊主意协会认证医师',
+      '赵老馊 · 民间智慧第十二代传人',
+      '孙出气 · 首席馊方官',
+      '钱没谱 · 副主任医师（转正失败三次）',
+      '周瞎开 · 主任医师（自封的）'
+    ]
+  };
+
+  function souPick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function souInt(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  var SOU_QMARK = /[？?]|吗|么|呢|如何|怎么|怎样|为什么|为啥|该不该|要不要|是不是|能不能|可不可以|哪|几|多少|什么|谁|何/;
+  function souTopic(q) {
+    var t = q.replace(/[？?！!。.,，、\s～~]+$/g, '');
+    var prefixes = [
+      '请问', '帮我看看', '帮我分析一下', '麻烦问一下', '你说', '你觉得', '亲', '各位', '大神们',
+      '我到底该不该', '我该不该', '应不应该', '我要不要', '我是不是该', '是不是应该', '是不是该',
+      '我能不能', '可不可以', '要不要', '该不该', '我是不是', '是不是', '我可以', '能不能',
+      '为什么我要', '为什么要', '为什么我', '为什么会', '为什么会这样', '为什么', '怎么回事', '为啥',
+      '怎么办', '怎么样', '怎样', '怎么', '如何', '我应该', '我该', '应该', '该',
+      '如果', '假如', '要是', '万一', '遇到', '面对'
+    ];
+    var changed = true;
+    while (changed) {
+      changed = false;
+      for (var i = 0; i < prefixes.length; i++) {
+        var p = prefixes[i];
+        if (t.indexOf(p) === 0 && t.length > p.length + 1) { t = t.slice(p.length); changed = true; break; }
+      }
+    }
+    var suffixes = ['好不好', '行不行', '怎么样', '如何', '合适吗', '靠谱吗', '划算吗', '正确吗', '对吗', '值不值', '值吗', '比较好', '呢', '吗', '么', '啊', '吧', '嘛', '呀', '啦', '咯', '哦', '了'];
+    changed = true;
+    while (changed) {
+      changed = false;
+      for (var j = 0; j < suffixes.length; j++) {
+        var s = suffixes[j];
+        if (t.length > s.length + 1 && t.slice(-s.length) === s) { t = t.slice(0, -s.length); changed = true; break; }
+      }
+    }
+    t = t.trim();
+    if (t) return t;
+    t = q.replace(/[？?！!。.]+$/g, '').trim();
+    return t || '这件事';
+  }
+  function souMake(q) {
+    var topic = souTopic(q);
+    var p = souInt(87, 99);
+    var full = Math.round(p / 20);
+    var d = new Date();
+    var dateStr = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+    return {
+      no: '馊字第' + dateStr + '－' + String(souInt(1, 9999)).padStart(4, '0') + '号',
+      question: q,
+      isQuestion: SOU_QMARK.test(q),
+      doctor: souPick(SOU.doctors),
+      idea: souPick(SOU.templates).replaceAll('{T}', topic),
+      usage: souPick(SOU.usages),
+      side: souPick(SOU.effects),
+      percent: p,
+      stars: '★'.repeat(full) + '☆'.repeat(5 - full)
+    };
+  }
+  var souCurrent = '', souLast = null, souBtnTimer = null;
+  function souRender(data) {
+    document.getElementById('souNo').textContent = data.no;
+    document.getElementById('souSymptom').textContent = '「' + data.question + '」';
+    document.getElementById('souQuip').hidden = data.isQuestion;
+    document.getElementById('souDoctor').textContent = data.doctor;
+    document.getElementById('souIdea').textContent = data.idea;
+    document.getElementById('souUsage').textContent = data.usage;
+    document.getElementById('souSide').textContent = data.side;
+    document.getElementById('souStars').textContent = data.stars;
+    document.getElementById('souPercent').textContent = '馊度 ' + data.percent + '%';
+    var card = document.getElementById('souRx');
+    card.classList.remove('pop');
+    void card.offsetWidth;
+    card.classList.add('pop');
+  }
+  function souBump() {
+    var n = 0;
+    try { n = parseInt(localStorage.getItem('sou_rx_count') || '0', 10) || 0; } catch (_) {}
+    n += 1;
+    try { localStorage.setItem('sou_rx_count', String(n)); } catch (_) {}
+    var el = document.getElementById('souCount');
+    if (el) el.textContent = String(n);
+  }
+  function souGenerate(q) {
+    souCurrent = q;
+    souLast = souMake(q);
+    souRender(souLast);
+    souBump();
+    document.getElementById('souErr').hidden = true;
+  }
+  function souMarkCopy(btn, text) {
+    btn.textContent = text;
+    clearTimeout(souBtnTimer);
+    souBtnTimer = setTimeout(function () { btn.textContent = '抄下方子'; }, 1600);
+  }
+  function renderSou() {
+    document.title = '馊主意研究所 · ' + getData().site.name;
+    setNav('sou');
+    app.innerHTML =
+      '<header class="pagehead"><h1 class="serif">馊主意研究所</h1><p>本所在博客里开的分所。有问必答 · 答必馊 · 概不负责。</p></header>' +
+      '<section class="sou-box">' +
+        '<div class="sou-form-row">' +
+          '<input id="souQ" class="sou-input" maxlength="60" placeholder="例如：我该不该辞职？" aria-label="你的疑问">' +
+          '<button type="button" class="sou-btn" id="souGo">开一副馊方</button>' +
+        '</div>' +
+        '<p id="souErr" class="sou-err" role="alert" hidden></p>' +
+        '<section id="souRx" class="rx" aria-live="polite" aria-label="馊方笺">' +
+          '<div class="tear" aria-hidden="true"><span>✂</span></div>' +
+          '<div class="seal" aria-hidden="true">馊方<br>专用</div>' +
+          '<div class="rx-head"><b class="rx-title">馊 方 笺</b><span class="rx-no" id="souNo"></span></div>' +
+          '<p class="rx-row"><span class="rx-label">症状</span><span id="souSymptom"></span><span id="souQuip" class="sou-quip" hidden>（经检测，这句不太像疑问句。没关系，馊主意从不挑食。）</span></p>' +
+          '<p class="rx-row"><span class="rx-label">医师</span><span id="souDoctor"></span></p>' +
+          '<div class="rx-row"><span class="rx-label">处方</span><p class="idea" id="souIdea"></p></div>' +
+          '<p class="rx-row rx-small"><span class="rx-label">用法用量</span><span id="souUsage"></span></p>' +
+          '<p class="rx-row rx-small"><span class="rx-label">不良反应</span><span id="souSide"></span></p>' +
+          '<p class="rx-row sou-sour"><span class="rx-label">馊度</span><span class="stars" id="souStars" aria-hidden="true"></span><span id="souPercent"></span></p>' +
+          '<p class="rx-sign">医师签章处：＿＿＿＿＿＿（本人已阅，概不后悔）</p>' +
+          '<div class="sou-actions">' +
+            '<button type="button" class="sou-btn ghost" id="souAgain">换一副</button>' +
+            '<button type="button" class="sou-btn ghost" id="souCopy">抄下方子</button>' +
+          '</div>' +
+          '<p class="sou-count">本所累计开方 <b id="souCount">0</b> 张，治愈 0 例，效果稳定。处方均由随机不负责勾兑，采纳后果自负，概不退换。</p>' +
+        '</section>' +
+      '</section>';
+    var q = document.getElementById('souQ');
+    q.value = souCurrent || '要不要换个工作？';
+    try { document.getElementById('souCount').textContent = String(parseInt(localStorage.getItem('sou_rx_count') || '0', 10) || 0); } catch (_) {}
+    document.getElementById('souGo').addEventListener('click', function () {
+      var v = q.value.trim();
+      if (!v) {
+        var er = document.getElementById('souErr');
+        er.hidden = false;
+        er.textContent = '先写症状（你的疑问），不然开不了方。';
+        q.focus();
+        return;
+      }
+      souGenerate(v);
+    });
+    q.addEventListener('keydown', function (e) { if (e.key === 'Enter') document.getElementById('souGo').click(); });
+    document.getElementById('souAgain').addEventListener('click', function () {
+      var v = q.value.trim() || souCurrent;
+      if (!v) return;
+      souGenerate(v);
+    });
+    document.getElementById('souCopy').addEventListener('click', function () {
+      var btn = this;
+      if (!souLast) return;
+      var text = [
+        '【馊主意研究所 · 馊方笺】' + souLast.no,
+        '症状：「' + souLast.question + '」',
+        '医师：' + souLast.doctor,
+        '处方：' + souLast.idea,
+        '用法用量：' + souLast.usage,
+        '不良反应：' + souLast.side,
+        '馊度：' + souLast.percent + '%',
+        '—— 本方纯属随机勾兑，采纳后果自负'
+      ].join('\n');
+      function fallback() {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); souMarkCopy(btn, '已抄到剪贴板 ✓'); }
+        catch (_) { souMarkCopy(btn, '抄不了，请手抄'); }
+        ta.remove();
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { souMarkCopy(btn, '已抄到剪贴板 ✓'); }, fallback);
+      } else fallback();
+    });
+    souGenerate(q.value);
+  }
+
+  /* ---------- 奇门遁甲（时家转盘·拆补定局） ---------- */
+  var QM_GAN = '甲乙丙丁戊己庚辛壬癸';
+  var QM_ZHI = '子丑寅卯辰巳午未申酉戌亥';
+  var QM_XI = ['戊', '己', '庚', '辛', '壬', '癸', '丁', '丙', '乙'];
+  var QM_CW = [1, 8, 3, 4, 9, 2, 7, 6];
+  var QM_STAR0 = { 1: '天蓬', 2: '天芮', 3: '天冲', 4: '天辅', 5: '天禽', 6: '天心', 7: '天柱', 8: '天任', 9: '天英' };
+  var QM_DOOR0 = { 1: '休', 2: '死', 3: '伤', 4: '杜', 6: '开', 7: '惊', 8: '生', 9: '景' };
+  var QM_PALNAME = { 1: '坎一', 2: '坤二', 3: '震三', 4: '巽四', 5: '中五', 6: '乾六', 7: '兑七', 8: '艮八', 9: '离九' };
+  var QM_GUA = { 1: '☵', 2: '☷', 3: '☳', 4: '☴', 6: '☰', 7: '☱', 8: '☶', 9: '☲' };
+  var QM_PALDIR = { 1: '北', 2: '西南', 3: '东', 4: '东南', 6: '西北', 7: '西', 8: '东北', 9: '南' };
+  var QM_JIE = [
+    { name: '小寒', m: 1, d: 6, ju: [2, 8, 5], yang: true },
+    { name: '大寒', m: 1, d: 20, ju: [3, 9, 6], yang: true },
+    { name: '立春', m: 2, d: 4, ju: [8, 5, 2], yang: true },
+    { name: '雨水', m: 2, d: 19, ju: [9, 6, 3], yang: true },
+    { name: '惊蛰', m: 3, d: 6, ju: [1, 7, 4], yang: true },
+    { name: '春分', m: 3, d: 21, ju: [3, 9, 6], yang: true },
+    { name: '清明', m: 4, d: 5, ju: [4, 1, 7], yang: true },
+    { name: '谷雨', m: 4, d: 20, ju: [5, 2, 8], yang: true },
+    { name: '立夏', m: 5, d: 6, ju: [4, 1, 7], yang: true },
+    { name: '小满', m: 5, d: 21, ju: [5, 2, 8], yang: true },
+    { name: '芒种', m: 6, d: 6, ju: [6, 3, 9], yang: true },
+    { name: '夏至', m: 6, d: 21, ju: [9, 3, 6], yang: false },
+    { name: '小暑', m: 7, d: 7, ju: [8, 2, 5], yang: false },
+    { name: '大暑', m: 7, d: 23, ju: [7, 1, 4], yang: false },
+    { name: '立秋', m: 8, d: 8, ju: [2, 5, 8], yang: false },
+    { name: '处暑', m: 8, d: 23, ju: [1, 4, 7], yang: false },
+    { name: '白露', m: 9, d: 8, ju: [9, 3, 8], yang: false },
+    { name: '秋分', m: 9, d: 23, ju: [7, 1, 4], yang: false },
+    { name: '寒露', m: 10, d: 8, ju: [6, 9, 5], yang: false },
+    { name: '霜降', m: 10, d: 23, ju: [5, 8, 2], yang: false },
+    { name: '立冬', m: 11, d: 7, ju: [6, 9, 5], yang: false },
+    { name: '小雪', m: 11, d: 22, ju: [4, 7, 1], yang: false },
+    { name: '大雪', m: 12, d: 7, ju: [4, 7, 1], yang: false },
+    { name: '冬至', m: 12, d: 22, ju: [1, 7, 4], yang: true }
+  ];
+  var QM_DOOR_MEAN = { 开门: '大开大合，宜破不宜守', 休门: '休养生息，急不得', 生门: '生机勃勃，有得赚', 伤门: '暗伤暗耗，少与人争', 杜门: '门虽堵着，躲一躲正好', 景门: '热闹虚华，文书有利', 死门: '旧的不去，新的不来', 惊门: '小惊无碍，慎开口舌' };
+  var QM_STAR_MEAN = { 天蓬: '敢想敢干，胆子肥', 天芮: '里头藏了个小毛病', 天冲: '一股冲劲，先斩后奏', 天辅: '有贵人悄悄递纸条', 天英: '脑子飞快，虚火略旺', 天柱: '杠精附体，慎防口舌', 天心: '心里门儿清，稳得住', 天任: '稳如老狗，靠得住', 天禽: '中正平和，不偏不倚' };
+  var QM_GOD_MEAN = { 值符: '大老板在背后罩着', 腾蛇: '事情缠缠绕绕，虚惊多', 太阴: '有看不见的暗中助力', 六合: '适合合作、牵手、抱团', 白虎: '对面来硬的，别硬接', 玄武: '水深，多长个心眼', 九地: '宜苟宜藏，地上有金', 九天: '宜高调起飞，别趴着' };
+  var QM_GODS = ['值符', '腾蛇', '太阴', '六合', '白虎', '玄武', '九地', '九天'];
+  /* 解卦知识库：五行 / 格局判定 / 十干克应 / 吉凶打分（据传统断局规则整理） */
+  var QM_DOOR_ELEM = { 开: '金', 惊: '金', 伤: '木', 杜: '木', 景: '火', 休: '水', 生: '土', 死: '土' };
+  var QM_PAL_ELEM = { 1: '水', 2: '土', 3: '木', 4: '木', 5: '土', 6: '金', 7: '金', 8: '土', 9: '火' };
+  var QM_OVERCOME = { 金: '木', 木: '土', 土: '水', 水: '火', 火: '金' };
+  var QM_XING = { 戊: 3, 己: 2, 庚: 8, 辛: 9, 壬: 4, 癸: 4 };
+  var QM_RUMU = { 乙: 2, 丙: 6, 丁: 6 };
+  var QM_KE_YING = {
+    '戊+丙': ['青龙返首', '大吉之格，所求多能如意，逢凶化吉；若逢迫墓击刑，吉事成凶'],
+    '丙+戊': ['飞鸟跌穴', '大吉之格，事半功倍，可不劳而获'],
+    '戊+丁': ['青龙耀明', '利见贵人与求名；值墓迫则惹是招非'],
+    '丁+戊': ['星奇乘龙', '逢贵人相助，求官谋职皆遂'],
+    '戊+乙': ['青龙合会', '有贵人相助，门吉事吉、门凶事凶'],
+    '戊+辛': ['青龙折足', '吉事打折；逢凶门主招灾、失财'],
+    '戊+癸': ['青龙华盖', '吉格多主招福；门凶则多乖'],
+    '乙+辛': ['青龙逃走', '主破财事败，人往远处跑'],
+    '辛+乙': ['白虎猖狂', '防口舌反噬、体面扫地'],
+    '乙+庚': ['日奇被刑', '争讼破财，彼此怀私'],
+    '庚+乙': ['太白蓬星', '退吉进凶，宜守不宜攻'],
+    '丙+辛': ['谋事就成', '所谋可成，病人不凶'],
+    '辛+丙': ['干合悖师', '易因财致讼，守正则安'],
+    '丁+壬': ['五神互合', '讼狱公平，贵人有书至'],
+    '壬+丁': ['干合蛇刑', '文书牵连，贵人匆匆'],
+    '癸+戊': ['青龙入地', '主进财，合作婚姻皆吉'],
+    '丙+壬': ['火入天罗', '为客不利，是非颇多'],
+    '壬+丙': ['水蛇入火', '官灾刑禁络绎，宜静不宜动'],
+    '己+壬': ['地网高张', '纠缠不清，宜退不宜争'],
+    '壬+己': ['凶蛇入狱', '大祸将至之象，顺守斯吉'],
+    '庚+癸': ['大格', '百事不宜，求人不在，出行车马有损'],
+    '癸+庚': ['太白入网', '争讼可平，以暴制暴之象'],
+    '庚+壬': ['小格', '远行迷失，求谋破财，工作多变动'],
+    '庚+辛': ['白虎干格', '不宜远行，求财大凶'],
+    '庚+庚': ['太白同宫·战格', '官灾横祸，同辈相冲撞'],
+    '丙+庚': ['荧入太白', '防小人搅局，门户不宁，利主不宜客'],
+    '庚+丙': ['太白入荧', '麻烦主动找上门，防贼来偷营'],
+    '丁+癸': ['朱雀投江', '消息文书沉了底，暂无回音'],
+    '癸+丁': ['腾蛇夭矫', '虚惊缠身，文书官司多磨'],
+    '戊+戊': ['伏吟', '凡事闭塞，道路不通，以守为好'],
+    '乙+乙': ['日奇伏吟', '不宜求名求利，只宜安分守己'],
+    '丙+丙': ['月奇悖师', '文书逼迫，单据票证易遗失'],
+    '丁+丁': ['星奇入太阴', '文书证件即至，喜事从心，万事如意'],
+    '己+己': ['地户逢鬼', '百事不遂，谋为则凶'],
+    '庚+庚': ['伏吟战格', '官灾横祸，同辈相冲撞'],
+    '辛+辛': ['伏吟天庭', '公废私就，讼狱自罹罪名'],
+    '壬+壬': ['蛇入地罗', '外人缠绕，内事索索，吉门吉星可解'],
+    '癸+癸': ['天网四张', '行人失伴，病讼皆伤'],
+    '戊+己': ['贵人入狱', '受困难施展，易被人欺瞒'],
+    '乙+己': ['日奇入墓', '被土暗昧不明；得生开二门为地遁吉格'],
+    '丙+己': ['火悖入刑', '吉门得吉，凶门转凶'],
+    '丁+己': ['火入勾陈', '奸私仇冤，事因女人而起'],
+    '己+乙': ['地户逢星', '墓神不明，宜遁迹藏身为利'],
+    '己+丁': ['朱雀入墓', '文书词讼先曲后直'],
+    '辛+己': ['入狱自刑', '奴仆背主，有苦诉讼难伸'],
+    '壬+辛': ['腾蛇相缠', '纵得吉门亦不安宁，谋望被人欺瞒']
+  };
+  var QM_DOOR_SCORE = { 开: 2, 休: 1, 生: 2, 伤: -1, 杜: -1, 景: 0.5, 死: -2, 惊: -1.5 };
+  var QM_STAR_SCORE = { 天蓬: -1, 天芮: -1.5, 天冲: 0.5, 天辅: 1.5, 天英: 0.5, 天柱: -1, 天心: 1.5, 天任: 1, 天禽: 1 };
+  var QM_GOD_SCORE = { 值符: 1.5, 腾蛇: -1, 太阴: 1, 六合: 1, 白虎: -1.5, 玄武: -0.5, 九地: 0.5, 九天: 0.5 };
+  var QM_KE_SCORE = {
+    '青龙返首': 2.5, '飞鸟跌穴': 2.5, '青龙耀明': 1, '星奇乘龙': 1.5, '青龙合会': 1, '青龙华盖': 1, '青龙入地': 1.5, '谋事就成': 1, '五神互合': 1, '星奇入太阴': 1.5, '朱雀入墓': 0.5, '太白蓬星': 0.5,
+    '青龙折足': -1.5, '青龙逃走': -1.5, '白虎猖狂': -2, '荧入太白': -1, '太白入荧': -1, '朱雀投江': -1.5, '腾蛇夭矫': -1.5, '伏吟': -1, '贵人入狱': -1, '值符飞宫': -0.5, '日奇被刑': -1.5, '干合悖师': -1, '干合蛇刑': -0.5, '火入天罗': -1, '水蛇入火': -1.5, '地网高张': -1.5, '凶蛇入狱': -2, '大格': -2, '太白入网': -0.5, '小格': -1, '白虎干格': -1.5, '太白同宫·战格': -1.5, '日奇伏吟': -0.5, '月奇悖师': -1, '地户逢鬼': -1.5, '伏吟战格': -1.5, '伏吟天庭': -1, '蛇入地罗': -1, '天网四张': -1.5, '火悖入刑': 0, '火入勾陈': -0.5, '地户逢星': 0, '入狱自刑': -1, '腾蛇相缠': -1
+  };
+  var QM_STAR_ELEM = { 天蓬: '水', 天芮: '土', 天冲: '木', 天辅: '木', 天英: '火', 天柱: '金', 天心: '金', 天任: '土', 天禽: '土' };
+  function qmWangCai(elem, monthZhi) {
+    var SEASON_WANG = { 子: '水', 丑: '土', 寅: '木', 卯: '木', 辰: '土', 巳: '火', 午: '火', 未: '土', 申: '金', 酉: '金', 戌: '土', 亥: '水' };
+    var GEN = { 木: '水', 火: '木', 土: '火', 金: '土', 水: '金' };
+    var W = SEASON_WANG[monthZhi];
+    if (elem === W) return '旺';
+    if (QM_OVERCOME[W] === elem) return '相';
+    if (GEN[W] === elem) return '休';
+    if (QM_OVERCOME[elem] === W) return '囚';
+    return '死';
+  }
+  var QM_PAL_BRANCHES = { 1: ['子'], 2: ['未', '申'], 3: ['卯'], 4: ['辰', '巳'], 5: [], 6: ['戌', '亥'], 7: ['酉'], 8: ['丑', '寅'], 9: ['午'] };
+  var QM_DOOR_THEME = {
+    开: '通道是真的打开了——不是没戏，是可以往推进的方向走',
+    休: '还在休整期——不是不行，是没到发力的时辰',
+    生: '有生机、有得经营，可以往下走',
+    伤: '有摩擦、有消耗——少与人硬碰',
+    杜: '堵，仍是这件事当前最核心的状态——不是拒绝，是还没找到打开彼此的方式',
+    景: '表面热闹，深层未动——聊是聊了，还没聊透',
+    死: '旧的形态已经到头，换条路比硬推更省力',
+    惊: '口舌与惊扰在侧——一句话能引发多米诺，慎言'
+  };
+  var QM_DOOR_STORY = {
+    开: '开门主通道打开、机会显形——它出现的地方，就是"可以推进一步"的地方。',
+    休: '休门主休整与缓冲——不是不行，是还没到发力的时辰，先养住自己。',
+    生: '生门主生机与进财——落此宫的事情有得经营、有得生长。',
+    伤: '伤门主碰撞与消耗——这件事里藏着竞争、摩擦，或者一份不肯先低头的倔。',
+    杜: '杜门主堵——不是拒绝，不是没戏，而是"话到嘴边说不出来"，缺一个真正打开彼此的方式。',
+    景: '景门主热闹与虚华——表面上聊得火热，深层的东西还没浮出来。',
+    死: '死门主止——旧的形态已经到头了，再按老方法推是推不动的。',
+    惊: '惊门主口舌与惊扰——小心一句话引发的多米诺。'
+  };
+  var QM_STAR_STORY = {
+    天蓬: '天蓬主胆识、冒险，也主桃花——这段事需要一点冒险精神，但别加码过猛。',
+    天芮: '天芮是病星——这件事里有个没根治的小毛病，会反复出现。',
+    天冲: '天冲主冲劲——来得快去得也快，先动的那一步已经迈出去了。',
+    天辅: '天辅主文书与贵人——有暗中递纸条的人，利好沟通与计划。',
+    天英: '天英是火星——热情、礼貌、有温度，但也主表面：看着热，实际不深。',
+    天柱: '天柱主口舌——表达是利器，也是雷。',
+    天心: '天心主心机与清透——心里门儿清，只是不说。',
+    天任: '天任主稳重——慢，但每一步都算数。',
+    天禽: '天禽主中正——不偏不倚的底色。'
+  };
+  var QM_GOD_STORY = {
+    值符: '值符是大老板——有靠山罩着，规矩也在你这边。',
+    腾蛇: '腾蛇主缠绕与虚惊——想得多，绕来绕去，吓自己的成分不小。',
+    太阴: '太阴主暗中助力——有人默默帮你，只是你没看见。',
+    六合: '六合主牵手合作——人脉与感情都往"合"的方向走。',
+    白虎: '白虎主强硬与冲突——对面来硬的，别硬接。',
+    玄武: '玄武主暧昧与暗耗——水深，留个心眼。',
+    九地: '九地主藏与稳——宜伏不宜飞，先攒着。',
+    九天: '九天主高远与主动——你是主动出击的一方，而且姿态明显。'
+  };
+  var QM_POEMS = [
+    '云开月现，守得初心见青天。',
+    '风起于萍末，静极而后生。',
+    '潮平两岸阔，一棹渡中流。',
+    '月满则亏，水满则溢，留三分余地。',
+    '枯木逢春犹再发，莫催。',
+    '大音希声，答案在没说的那半句里。',
+    '潮有信，事有期，迟到但不缺席。',
+    '山不过来，你就过去。',
+    '风物长宜放眼量，眼前这步没那么重。',
+    '暗香浮动，机缘藏在角落里。'
+  ];
+  var QM_ADVICE = [
+    ['睡前把问题写在纸上压在枕头底下', '凌晨两点做重大决定'],
+    ['请相关人员喝一杯热奶茶', '在周一下午摊牌'],
+    ['穿三天红袜子改改气场', '把话憋成内伤'],
+    ['把这事讲给猫听一遍', '讲给爱抬杠的人听'],
+    ['设一个三天冷静期', '连夜写小作文'],
+    ['挪一挪家里的绿植换换风水', '跟路由器吵架'],
+    ['在日程表里留一格空白', '连轴转演给别人看'],
+    ['用抛硬币终结拉扯', '用沉默开启冷战']
+  ];
+  /* 就你所问：按问题关键词触发的针对性断语 */
+  var QM_HINTS = [
+    [/辞职|离职|跳槽|换工作/, '你惦记的是"走不走"。盘上真正要看的，不是走有没有理，是走过去有没有落脚的地方——用神宫的虚实，比一时冲动更值得信。'],
+    [/表白|暗恋|告白/, '你惦记的是"要不要开口"。开口这件事，堵住你的从来是时机，不是心意——看格局吉凶定先后。'],
+    [/分手|挽回|复合|和好/, '你惦记的是"回不回头"。反吟主反复、伏吟主停滞——若两者都不见，那就只剩你自己舍不舍得。'],
+    [/相亲|结婚|婚姻|对象/, '婚姻之事看六合。六合宫的旺衰吉凶，比任何人的嘴都直。'],
+    [/创业|开店|投资|合伙/, '生意之事最忌门迫落空——门迫则周转不畅，落空则款子悬着。盘上若见青龙诸格，是可以动手的信号。'],
+    [/考|论文|面试|申请|签字/, '文书之事看景门。景门主卷面功夫——卷面做足，盘给你兜底。'],
+    [/搬家|出行|远行|出差|跑路/, '出行看驿马。马星动了再动；马星未动，先别收拾行李。'],
+    [/健康|生病|失眠|医院|体检/, '疾病看天芮，生死二门定轻重——得生门不死，临死门早医，别拖。'],
+    [/赚钱|工资|涨薪|发财|收入/, '财帛看生门与戊。落空亡的钱追不到，带马星的财要赶着去。'],
+    [/该不该|要不要|能不能|可不可以/, '"该不该"这三个字，奇门里没有直接答案——它给你的是时机与格局，落子的决定权照旧在你手里。']
+  ];
+  function qmHash(s) {
+    var h = 0;
+    for (var i = 0; i < s.length; i++) { h = ((h << 5) - h + s.charCodeAt(i)) | 0; }
+    return Math.abs(h);
+  }
+  function qmSeedPick(arr, seedStr) { return arr[qmHash(seedStr) % arr.length]; }
+  function qmGzName(k) { return QM_GAN[k % 10] + QM_ZHI[k % 12]; }
+  function qmDayIdx(dt) {
+    var days = Math.floor((dt.getTime() - new Date(1900, 0, 1).getTime()) / 86400000);
+    return ((10 + days) % 60 + 60) % 60;
+  }
+
+  function qmCast(q) {
+    var now = new Date();
+    var h = now.getHours();
+    var zhiIdx = Math.floor(((h + 1) % 24) / 2);
+    var dayK = qmDayIdx(new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12));
+    var shiGan = (((dayK % 10) % 5) * 2 + zhiIdx) % 10;
+    var k = -1, t;
+    for (t = 0; t < 60; t++) { if (t % 10 === shiGan && t % 12 === zhiIdx) { k = t; break; } }
+    var k0 = k - (k % 10);
+    var xunShouYi = QM_XI[k0 / 10];
+    var kongZhi = [QM_ZHI[((k0 % 12) + 10) % 12], QM_ZHI[((k0 % 12) + 11) % 12]];
+    var dayXunStr = '甲' + QM_ZHI[(dayK - (dayK % 10)) % 12] + '（遁' + QM_XI[(dayK - (dayK % 10)) / 10] + '）';
+    var shiXunStr = '甲' + QM_ZHI[k0 % 12] + '（遁' + xunShouYi + '）';
+    var MJIE = [[1, 6, 1], [2, 4, 2], [3, 6, 3], [4, 5, 4], [5, 6, 5], [6, 6, 6], [7, 7, 7], [8, 8, 8], [9, 8, 9], [10, 8, 10], [11, 7, 11], [12, 7, 0]];
+    var mZhi = 0, mBest = -1;
+    for (j = 0; j < MJIE.length; j++) {
+      var md = qmDoy(MJIE[j][0], MJIE[j][1]);
+      if (md <= todayDoy && md > mBest) { mBest = md; mZhi = MJIE[j][2]; }
+    }
+
+    var mo = now.getMonth() + 1, da = now.getDate();
+    function qmDoy(m, d) { return Math.floor((new Date(now.getFullYear(), m - 1, d) - new Date(now.getFullYear(), 0, 1)) / 86400000); }
+    var todayDoy = qmDoy(mo, da);
+    var jie = null, jieDoy = -1;
+    for (var j = 0; j < QM_JIE.length; j++) {
+      var jd = qmDoy(QM_JIE[j].m, QM_JIE[j].d);
+      if (jd <= todayDoy && jd > jieDoy) { jieDoy = jd; jie = QM_JIE[j]; }
+    }
+    if (!jie) jie = { name: '大雪', ju: [4, 7, 1], yang: false };
+    var fu = dayK - (dayK % 5);
+    var fuZhi = fu % 12;
+    var yuan;
+    if (fuZhi === 0 || fuZhi === 3 || fuZhi === 6 || fuZhi === 9) yuan = 0;
+    else if (fuZhi === 2 || fuZhi === 5 || fuZhi === 8 || fuZhi === 11) yuan = 1;
+    else yuan = 2;
+    var ju = jie.ju[yuan];
+    var yang = jie.yang;
+    var juStr = (yang ? '阳遁' : '阴遁') + ' ' + '一二三四五六七八九'[ju - 1] + '局';
+
+    var di = [];
+    var i, pp;
+    for (i = 0; i < 9; i++) {
+      pp = yang ? (ju - 1 + i) % 9 : (((ju - 1 - i) % 9) + 9) % 9;
+      di[pp] = QM_XI[i];
+    }
+    function palaceOfGan(ch) { for (var x = 1; x <= 9; x++) { if (di[x - 1] === ch) return x; } return 5; }
+
+    var shiGanCh = QM_GAN[shiGan];
+    var dayGanCh = QM_GAN[dayK % 10];
+    var p0 = palaceOfGan(xunShouYi);
+    var effGan = shiGanCh === '甲' ? xunShouYi : shiGanCh;
+    var p1 = palaceOfGan(effGan);
+    var zhiFuStar = QM_STAR0[p0];
+    var zhiFuDoor = QM_DOOR0[p0];
+
+    var shift = (QM_CW.indexOf(p1) - QM_CW.indexOf(p0) + 8) % 8;
+    var star = {}, tian = {};
+    for (i = 0; i < 8; i++) {
+      var src = QM_CW[i];
+      var dst = QM_CW[(i + shift) % 8];
+      star[dst] = QM_STAR0[src];
+      tian[dst] = di[src - 1];
+    }
+    function tianPalOfGan(ch) { for (var x = 1; x <= 9; x++) { if (tian[x - 1] === ch) return x; } return palaceOfGan(ch); }
+    var dayPal = tianPalOfGan(dayGanCh);
+    var shiPal = tianPalOfGan(effGan);
+    var samePal = dayPal === shiPal;
+
+    var n = k - k0;
+    var zhiShiPal = ((p0 - 1 + (yang ? n : -n)) % 9 + 9) % 9 + 1;
+    var shiftD = (QM_CW.indexOf(zhiShiPal) - QM_CW.indexOf(p0) + 8) % 8;
+    var doorSeq0 = QM_CW.map(function (p) { return QM_DOOR0[p]; });
+    var door = {};
+    for (i = 0; i < 8; i++) door[QM_CW[(i + shiftD) % 8]] = doorSeq0[i];
+
+    var g0 = QM_CW.indexOf(p1);
+    var gods = {};
+    for (i = 0; i < 8; i++) gods[QM_CW[(g0 + (yang ? i : -i) + 64) % 8]] = QM_GODS[i];
+
+    var zhiCh = QM_ZHI[zhiIdx];
+    var HORSE = { 子: '寅', 丑: '亥', 寅: '申', 卯: '巳', 辰: '寅', 巳: '亥', 午: '申', 未: '巳', 申: '寅', 酉: '亥', 戌: '申', 亥: '巳' };
+    var BR_PAL = { 子: 1, 丑: 8, 寅: 8, 卯: 3, 辰: 4, 巳: 4, 午: 9, 未: 2, 申: 2, 酉: 7, 戌: 6, 亥: 6 };
+    var horsePal = BR_PAL[HORSE[zhiCh]];
+    var kongPal = [];
+    [kongZhi[0], kongZhi[1]].forEach(function (zc) {
+      var pp2 = BR_PAL[zc];
+      if (kongPal.indexOf(pp2) === -1) kongPal.push(pp2);
+    });
+
+    function palaceOfGod(name) { for (var x = 1; x <= 9; x++) { if (gods[x] === name) return x; } return p1; }
+    function palaceOfDoor(name) { for (var x = 1; x <= 9; x++) { if (door[x] === name) return x; } return p1; }
+    function palaceOfStar(name) { for (var x = 1; x <= 9; x++) { if (star[x] === name) return x; } return p1; }
+
+    var qs = String(q || '');
+    var domains = [
+      [/感情|恋爱|结婚|对象|分手|暗恋|表白|相亲|婚姻/, '六合', palaceOfGod('六合'), '感情'],
+      [/工作|事业|辞职|求职|跳槽|升职|项目|创业|老板/, '开门', palaceOfDoor('开'), '事业'],
+      [/钱|财|赚|投资|生意|买卖|工资/, '生门', palaceOfDoor('生'), '求财'],
+      [/考试|论文|合同|文书|面试|申请|签字/, '景门', palaceOfDoor('景'), '文书'],
+      [/健康|生病|医院|体检|失眠|感冒/, '天芮星', palaceOfStar('天芮'), '疾厄'],
+      [/搬家|旅行|出行|远行|出差|跑路|散步|遛弯|夜跑|出门|走走/, '驿马', horsePal, '出行']
+    ];
+    var ys = p1, ysWhy = '值符', domain = '';
+    for (j = 0; j < domains.length; j++) {
+      if (domains[j][0].test(qs)) { ys = domains[j][2]; ysWhy = domains[j][1]; domain = domains[j][3]; break; }
+    }
+    var other = domain === '感情' ? '对方' : '所问之事';
+    var liuHePal = palaceOfGod('六合');
+
+    var M = door[ys] ? door[ys] + '门' : '寄宫';
+    var mM = door[ys] ? QM_DOOR_MEAN[door[ys] + '门'] : '中宫寄坤二，静观其变';
+    var S = star[ys] || '天禽';
+    var sM = QM_STAR_MEAN[S];
+    var G = gods[ys] || '值符';
+    var gM = QM_GOD_MEAN[G];
+
+    // 格局判定：门迫 / 门受制 / 击刑 / 入墓 / 伏吟反吟 / 空亡 / 马星
+    var tianYs = tian[ys] || '';
+    var doorYs = door[ys] || '';
+    var dElem = doorYs ? QM_DOOR_ELEM[doorYs] : null;
+    var pElem = QM_PAL_ELEM[ys];
+    var patterns = [];
+    if (shift === 0) patterns.push(['九星伏吟', '星落本宫不动，事多停滞，宜静不宜动']);
+    if (shift === 4) patterns.push(['九星反吟', '星落对宫，反复折腾，事难一次到位']);
+    if (dElem && QM_OVERCOME[dElem] === pElem) patterns.push(['门迫', dElem + '门落' + pElem + '宫，门克宫为迫，力量打折']);
+    else if (dElem && QM_OVERCOME[pElem] === dElem) patterns.push(['门受制', pElem + '宫克' + dElem + '门，环境压人，施展不开']);
+    if (tianYs && QM_XING[tianYs] === ys) patterns.push(['六仪击刑', tianYs + '落' + QM_PALNAME[ys] + '宫刑其位，动则生灾']);
+    if (QM_RUMU[tianYs] === ys) patterns.push(['三奇入墓', tianYs + '奇入墓，才华被闷住使不出']);
+    if (kongPal.indexOf(ys) !== -1) patterns.push(['落空亡', '事虚而未实，出空之期方见分晓']);
+    if (horsePal === ys) patterns.push(['驿马临宫', '动象已现，宜走不宜守']);
+    var kyKey = tianYs + '+' + (di[ys - 1] || '');
+    var keYing = QM_KE_YING[kyKey] || null;
+
+    // 吉凶打分：门星神基础分 + 格局修正
+    var score = (QM_DOOR_SCORE[doorYs] || 0) + (QM_STAR_SCORE[star[ys]] || 0) + (QM_GOD_SCORE[gods[ys]] || 0);
+    if (dElem && QM_OVERCOME[dElem] === pElem) score -= 1.5;
+    else if (dElem && QM_OVERCOME[pElem] === dElem) score -= 0.5;
+    if (tianYs && QM_XING[tianYs] === ys) score -= 1.5;
+    if (QM_RUMU[tianYs] === ys) score -= 1;
+    if (kongPal.indexOf(ys) !== -1) score -= 1;
+    if (shift === 0) score -= 0.5;
+    if (shift === 4) score -= 1;
+    if (horsePal === ys) score += 0.5;
+    if (keYing) score += (QM_KE_SCORE[keYing[0]] || 0);
+
+    var percent = Math.max(35, Math.min(96, Math.round(62 + score * 4.5)));
+    var level, concl;
+    if (percent >= 88) { level = '大吉'; concl = '风正帆悬，此时不动更待何时。'; }
+    else if (percent >= 75) { level = '中吉'; concl = '大势不错，细节上稳住别浪。'; }
+    else if (percent >= 62) { level = '中平'; concl = '不好不坏，稳住别浪就赢。'; }
+    else { level = '否极泰来'; concl = '眼下虽堵，转机就在下一个转角。'; }
+    var poem = qmSeedPick(QM_POEMS, qs + '|' + juStr + '|' + ysWhy);
+    var hint = '';
+    for (j = 0; j < QM_HINTS.length; j++) {
+      if (QM_HINTS[j][0].test(qs)) { hint = QM_HINTS[j][1]; break; }
+    }
+    if (!hint) hint = '盘不会复读你的问题，它只回答时机与格局——问题越具体，宫位越会说真话。';
+    var comp = [
+      [doorYs + '门', QM_DOOR_SCORE[doorYs] || 0],
+      [S, QM_STAR_SCORE[S] || 0],
+      [G, QM_GOD_SCORE[G] || 0]
+    ];
+    var goods = [], bads = [];
+    comp.forEach(function (c) { if (c[1] > 0) goods.push(c[0]); else if (c[1] < 0) bads.push(c[0]); });
+    patterns.forEach(function (p) {
+      if (/迫|刑|墓|反吟|空亡|伏吟/.test(p[0])) bads.push('「' + p[0] + '」');
+      else if (p[0] === '驿马临宫') goods.push('驿马');
+    });
+    if (keYing) {
+      var ks = QM_KE_SCORE[keYing[0]] || 0;
+      if (ks >= 0) goods.push('「' + keYing[0] + '」'); else bads.push('「' + keYing[0] + '」');
+    }
+    var lucky = ['开', '休', '生'].map(function (d) {
+      var p = 0;
+      for (var x = 1; x <= 9; x++) { if (door[x] === d) { p = x; break; } }
+      return { d: d, p: p };
+    }).filter(function (o) { return o.p; });
+    var luckyTxt = '出门行政事，可优先' + lucky.map(function (o) {
+      return QM_PALDIR[o.p] + '方（' + QM_PALNAME[o.p] + '，' + o.d + '门' + (kongPal.indexOf(o.p) !== -1 ? '，落空减半' : '') + '）';
+    }).join('、') + '。';
+    var PAL_BRANCH = { 1: '子', 2: '未', 3: '卯', 4: '辰', 6: '戌', 7: '酉', 8: '寅', 9: '午' };
+    var yingZhi = (kongPal.indexOf(ys) !== -1) ? kongZhi[0] : (horsePal === ys ? HORSE[zhiCh] : (PAL_BRANCH[ys] || zhiCh));
+    var yDays = ((QM_ZHI.indexOf(yingZhi) - (dayK % 12)) % 12 + 12) % 12;
+    var yingTxt = '应期：' + (yDays === 0 ? '应在今日，机缘已至' : '应在' + yingZhi + '日前后（约' + yDays + '天后）') + '，粗估玩味。';
+    var shortReading =
+      (hint ? hint : '') +
+      (patterns.length ? patterns[0][0] + '之局——' + patterns[0][1] + '。' : '格局清正。') +
+      M + '当值，' + mM + '；得' + G + '之助——' + gM + '。' +
+      level + '之签——' + concl;
+    var adv = qmSeedPick(QM_ADVICE, qs + 'adv');
+    var full = Math.round(percent / 20);
+
+    function palaceStoryText(num) {
+      var arr = [];
+      var d = door[num];
+      var pEl = QM_PAL_ELEM[num];
+      if (d) {
+        arr.push(QM_DOOR_STORY[d]);
+        var dEl = QM_DOOR_ELEM[d];
+        if (dEl && pEl) {
+          if (QM_OVERCOME[dEl] === pEl) arr.push(d + '门克' + pEl + '宫，门迫——劲头打折，阻力是真格的。');
+          else if (QM_OVERCOME[pEl] === dEl) arr.push(pEl + '宫克' + dEl + '门，门受制——环境压人，先等风口。');
+          else if (dEl === pEl) arr.push(d + '门与宫同气，安稳守成。');
+          else arr.push(d + '门生' + pEl + '宫，门和——氛围是顺的。');
+        }
+        if (dEl) arr.push('时值' + QM_ZHI[mZhi] + '月，' + dEl + '门处「' + qmWangCai(dEl, mZhi) + '」之地。');
+      }
+      var sEl = QM_STAR_ELEM[star[num]];
+      if (num === 5) {
+        arr.push('中宫天禽寄坤二，静观之位。');
+      } else {
+        arr.push(QM_STAR_STORY[star[num]] || '');
+        if (sEl && pEl) {
+          if (QM_OVERCOME[sEl] === pEl) arr.push(star[num] + '（' + sEl + '）克' + pEl + '宫，星得位，锋芒正盛。');
+          else if (QM_OVERCOME[pEl] === sEl) arr.push(pEl + '宫克' + sEl + '星，星受制，发挥受限。');
+          else if (sEl === pEl) arr.push(star[num] + '与宫同气，稳。');
+          else arr.push(star[num] + '生' + pEl + '宫，星气外泄——出力多，回报慢。');
+          if (sEl) arr.push('同月令下，' + sEl + '星亦处「' + qmWangCai(sEl, mZhi) + '」之地。');
+        }
+      }
+      arr.push(QM_GOD_STORY[gods[num]] || '');
+      var ky = QM_KE_YING[(tian[num] || '') + '+' + (di[num - 1] || '')];
+      if (ky) arr.push('天盘' + tian[num] + '加地盘' + di[num - 1] + '，「' + ky[0] + '」——' + ky[1] + '。');
+      if (tian[num] && QM_XING[tian[num]] === num) arr.push('六仪击刑于' + QM_PALNAME[num] + '——大凶之象，动则生灾。');
+      if (QM_RUMU[tian[num]] === num) arr.push(tian[num] + '奇入墓于' + QM_PALNAME[num] + '——才华被闷住。');
+      if (kongPal.indexOf(num) !== -1) arr.push('此宫落空亡——虚而未实，出空方见真章。');
+      if (horsePal === num) arr.push('驿马临宫——动象已现，宜走不宜守。');
+      return arr.filter(Boolean).join('');
+    }
+    var cell = {};
+    for (i = 1; i <= 9; i++) {
+      cell[i] = {
+        name: QM_PALNAME[i],
+        gua: QM_GUA[i] || '',
+        dir: QM_PALDIR[i] || '中',
+        god: gods[i] || '',
+        star: i === 5 ? '天禽' : (star[i] || ''),
+        door: door[i] || '',
+        tian: i === 5 ? '—' : tian[i],
+        di: di[i - 1],
+        kong: kongPal.indexOf(i) !== -1,
+        ma: horsePal === i,
+        ys: ys === i,
+        center: i === 5,
+        story: palaceStoryText(i)
+      };
+    }
+
+    var beforeLichun = mo < 2 || (mo === 2 && da < 4);
+    var yz = beforeLichun ? now.getFullYear() - 1 : now.getFullYear();
+    var yearIdx = ((yz - 4) % 60 + 60) % 60;
+    var mGan = (((yearIdx % 10) % 5) * 2 + 2 + (mZhi - 2 + 12) % 12) % 10;
+    var siZhu = qmGzName(yearIdx) + ' ' + QM_GAN[mGan] + QM_ZHI[mZhi] + ' ' + qmGzName(dayK) + ' ' + qmGzName(k);
+    var CN_NUM = '一二三四五六七八九';
+
+    return {
+      q: qs,
+      timeStr: now.getFullYear() + '年' + mo + '月' + da + '日 ' + zhiCh + '时',
+      siZhu: siZhu,
+      jieStr: jie.name + '·' + ['上', '中', '下'][yuan] + '元',
+      juStr: (yang ? '阳遁' : '阴遁') + ' ' + CN_NUM[ju - 1] + '局',
+      zhiFuStr: zhiFuStar + '落' + QM_PALNAME[p1] + '宫',
+      zhiShiStr: zhiFuDoor + '门落' + QM_PALNAME[zhiShiPal] + '宫',
+      kongStr: kongZhi.join(''),
+      ysName: QM_PALNAME[ys],
+      ysDir: QM_PALDIR[ys] || '中',
+      ysWhy: ysWhy,
+      patterns: patterns,
+      keYing: keYing ? keYing[0] : '',
+      tianYs: tianYs || '—',
+      diYs: di[ys - 1] || '—',
+      dayGanCh: dayGanCh,
+      dayPal: dayPal,
+      shiGanCh: shiGanCh,
+      shiPal: shiPal,
+      samePal: samePal,
+      domain: domain,
+      other: other,
+      liuHePal: liuHePal,
+      ys: ys,
+      kongPal: kongPal,
+      shiDoor: door[shiPal] || '',
+      zhiShiPalNum: zhiShiPal,
+      dayXunStr: dayXunStr,
+      shiXunStr: shiXunStr,
+      poem: poem,
+      concl: concl,
+      goods: goods,
+      bads: bads,
+      score: score,
+      luckyTxt: luckyTxt,
+      yingTxt: yingTxt,
+      hint: hint,
+      shortReading: shortReading,
+      adviceGood: adv[0],
+      adviceBad: adv[1],
+      level: level,
+      percent: percent,
+      stars: '★'.repeat(full) + '☆'.repeat(5 - full),
+      order: [4, 9, 2, 3, 5, 7, 8, 1, 6],
+      cell: cell
+    };
+  }
+
+  var qmLast = null, qmCount = 0;
+  function qmBoardHTML(ctx) {
+    var cells = ctx.order.map(function (num) {
+      var c = ctx.cell[num];
+      var starTxt = c.star === '天芮' ? '天芮禽' : c.star;
+      return '<div class="qm-cell' + (c.ys ? ' ys' : '') + (c.center ? ' center' : '') + '">' +
+        (c.ys ? '<span class="qm-badge">用神</span>' : '') +
+        (c.kong ? '<span class="qm-mark">空</span>' : '') +
+        (c.ma ? '<span class="qm-mark" style="top:22px">马</span>' : '') +
+        '<div class="qm-top"><span>' + c.name + '</span><span class="qm-gua">' + c.gua + '</span></div>' +
+        '<div class="qm-god">' + (c.god || '·') + '</div>' +
+        '<div class="qm-star">' + starTxt + '</div>' +
+        (c.door ? '<span class="qm-door">' + c.door + '门</span>' : '') +
+        '<div class="qm-gan"><b>' + c.tian + '</b><span> / ' + c.di + '</span></div>' +
+      '</div>';
+    }).join('');
+    return '<div class="qm-info">起局时间：' + ctx.timeStr + ' · 四柱 ' + ctx.siZhu + ' · ' + ctx.kongStr + '旬空<br>' +
+      ctx.jieStr + ' · ' + ctx.juStr + ' · 值符 ' + ctx.zhiFuStr + ' · 值使 ' + ctx.zhiShiStr + '</div>' +
+      '<div class="qm-grid">' + cells + '</div>' +
+      '<section class="rx" style="margin-top:18px">' +
+        '<div class="rx-head"><b class="rx-title">卦 曰</b><span class="rx-no">所问「' + esc(ctx.q) + '」</span></div>' +
+        '<p class="rx-row"><span class="rx-label">用神</span>' + ctx.ysName + '宫（' + ctx.ysDir + '）——看你问的方向，取「' + ctx.ysWhy + '」为用神</p>' +
+        (ctx.patterns.length
+          ? '<p class="rx-row rx-small"><span class="rx-label">格局</span>' + ctx.patterns.map(function (p) { return '「' + p[0] + '」' + p[1]; }).join('；') + '</p>'
+          : '<p class="rx-row rx-small"><span class="rx-label">格局</span>清正，未见刑迫入墓之弊</p>') +
+        (ctx.keYing ? '<p class="rx-row rx-small"><span class="rx-label">克应</span>天盘' + ctx.tianYs + '加地盘' + ctx.diYs + '，成「' + ctx.keYing + '」之格</p>' : '') +
+        '<div class="rx-row"><span class="rx-label">解读</span>' +
+          '<p class="idea" id="qmShort">' + ctx.shortReading + '</p>' +
+          '<div id="qmFull" hidden>' + (ctx.report || []).map(function (p) { return '<p class="idea">' + p + '</p>'; }).join('') + '</div>' +
+          '<button type="button" class="more" id="qmToggle">展开完整断语 ↓</button>' +
+        '</div>' +
+        '<p class="rx-row rx-small"><span class="rx-label">宜</span>' + ctx.adviceGood + '</p>' +
+        '<p class="rx-row rx-small"><span class="rx-label">忌</span>' + ctx.adviceBad + '</p>' +
+        '<p class="rx-row sou-sour"><span class="rx-label">签级</span><span class="stars">' + ctx.stars + '</span><span id="qmPercent">' + ctx.level + '（' + ctx.percent + '%）</span></p>' +
+          '<div class="sou-actions">' +
+            '<button type="button" class="sou-btn ghost" id="qmAgain">重新起局</button>' +
+            '<button type="button" class="sou-btn ghost" id="qmCopy">抄下卦签</button>' +
+            '<button type="button" class="sou-btn ghost" id="aiExplain">✦ AI 详解此局</button>' +
+          '</div>' +
+          '<div id="aiResult" class="idea" hidden></div>' +
+        '<p class="sou-count">本门累计起局 <b id="qmCount">' + qmCount + '</b> 局。卦象按真实历法排演，解读纯属娱乐；预测未来请以闹钟为准。</p>' +
+      '</section>';
+  }
+  function qmRun(v) {
+    var btn = document.getElementById('qmGo');
+    var out = document.getElementById('qmOut');
+    if (!btn || !out) return;
+    if (!v) {
+      var er = document.getElementById('qmErr');
+      er.hidden = false;
+      er.textContent = '一事一问，先把惦记的事写下来。';
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = '天机推演中…';
+    out.innerHTML = '<p class="ad-note">仰观天象，俯察洛书，定局排盘……</p>';
+    setTimeout(function () {
+      qmLast = qmCast(v);
+      try {
+        qmCount = parseInt(localStorage.getItem('qm_count') || '0', 10) || 0;
+        qmCount += 1;
+        localStorage.setItem('qm_count', String(qmCount));
+      } catch (_) { qmCount += 1; }
+      var qmHist = qmLoadHist();
+      qmLast.report = qmReport(qmLast, qmHist);
+      qmSaveHist(qmLast);
+      out.innerHTML = qmBoardHTML(qmLast);
+      var btn2 = document.getElementById('qmAgain');
+      var btn3 = document.getElementById('qmCopy');
+      if (btn2) btn2.addEventListener('click', function () {
+        var v2 = document.getElementById('qmQ').value.trim() || qmLast.q;
+        qmRun(v2);
+      });
+      if (btn3) btn3.addEventListener('click', function () {
+        var c = qmLast;
+        if (!c) return;
+        var text = [
+          '【奇门遁甲 · 卦签】' + c.timeStr,
+          '所问：「' + c.q + '」',
+          '四柱：' + c.siZhu + ' · ' + c.jieStr + ' · ' + c.juStr,
+          '值符 ' + c.zhiFuStr + ' · 值使 ' + c.zhiShiStr,
+          '用神落 ' + c.ysName + ' 宫',
+          '格局：' + (c.patterns.length ? c.patterns.map(function (p) { return '「' + p[0] + '」'; }).join('；') : '清正'),
+          (c.keYing ? '克应：「' + c.keYing + '」（天盘' + c.tianYs + '加地盘' + c.diYs + '）\n' : '') +
+          '完整断语：\n' + (c.report || []).join('\n\n'),
+          '宜：' + c.adviceGood + '；忌：' + c.adviceBad,
+          '签级：' + c.level + '（' + c.percent + '%）',
+          '—— 卦象按真实历法排演，解读纯属娱乐'
+        ].join('\n');
+        function fb() { btn3.textContent = '已抄到剪贴板 ✓'; setTimeout(function () { btn3.textContent = '抄下卦签'; }, 1600); }
+        function fallback() {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); fb(); } catch (_) { btn3.textContent = '抄不了，请手抄'; }
+          ta.remove();
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(fb, fallback);
+        } else fallback();
+      });
+      var tgl = document.getElementById('qmToggle');
+      if (tgl) tgl.addEventListener('click', function () {
+        var f = document.getElementById('qmFull');
+        var sh = document.getElementById('qmShort');
+        var showFull = f.hidden;
+        f.hidden = !showFull;
+        sh.hidden = showFull;
+        tgl.textContent = showFull ? '收起 ↑' : '展开完整断语 ↓';
+      });
+      var aiBtn = document.getElementById('aiExplain');
+      if (aiBtn) aiBtn.addEventListener('click', function () {
+        var cfg = qmAiCfg() || {};
+        var res = document.getElementById('aiResult');
+        if (!res) return;
+        var useProxy = !!QM_AI_PROXY;
+        var base = useProxy ? QM_AI_PROXY : (cfg.base || '');
+        var hasAuth = useProxy || !!cfg.key;
+        if (!base || !hasAuth) {
+          res.hidden = false;
+          res.textContent = useProxy
+            ? 'AI 通道未就绪：博主还没填 Worker 地址。'
+            : '还没配置 AI：点上方「✦ AI 解卦设置」填入 API Key 即可启用；当前显示的仍是内置规则断语。';
+          return;
+        }
+        aiBtn.disabled = true;
+        aiBtn.textContent = 'AI 推演中…';
+        res.hidden = false;
+        res.textContent = '正在把盘面交给大模型……';
+        var headers = { 'Content-Type': 'application/json' };
+        if (!useProxy) headers.Authorization = 'Bearer ' + cfg.key;
+        fetch(base, {
+          method: 'POST',
+          headers: headers,
+          body: JSON.stringify({ model: cfg.model || 'nvidia/nemotron-3.5-lightning:free', messages: [{ role: 'system', content: QM_AI_SYS }, { role: 'user', content: buildAIPrompt(qmLast) }], temperature: 0.9, max_tokens: 3000 })
+        }).then(function (r) {
+          return r.json().then(function (j) { return { ok: r.ok, j: j }; }, function () { return { ok: r.ok, j: null }; });
+        }).then(function (o) {
+          aiBtn.disabled = false;
+          aiBtn.textContent = '✦ AI 详解此局';
+          var content = o.j && o.j.choices && o.j.choices[0] && o.j.choices[0].message && o.j.choices[0].message.content;
+          if (o.ok && content) {
+            res.hidden = false;
+            res.textContent = content + '\n—— AI 生成，娱乐参考';
+          } else if (o.ok) {
+            res.textContent = 'AI 返回了空内容（这个思考型模型把额度用在推理上了），再点一次试试，或先用内置规则断语。';
+          } else {
+            var em = (o.j && o.j.error && o.j.error.message) ? o.j.error.message : '接口返回异常';
+            res.textContent = 'AI 调用失败：' + em + '。可检查 Key 与模型名，或先用内置规则断语。';
+          }
+        }).catch(function (err) {
+          aiBtn.disabled = false;
+          aiBtn.textContent = '✦ AI 详解此局';
+          res.textContent = 'AI 调用失败（' + (err && err.message ? err.message : '网络或跨域受限') + '）。可换用支持浏览器直连的接口地址，或先用内置规则断语。';
+        });
+      });
+      out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      btn.disabled = false;
+      btn.textContent = '换个问法，再起一局';
+    }, 600);
+  }
+  function renderQimen() {
+    document.title = '奇门遁甲 · 一事一问 · ' + getData().site.name;
+    setNav('qimen');
+    app.innerHTML =
+      '<header class="pagehead"><h1 class="serif">奇门遁甲 · 一事一问</h1><p>本所天文部。写下惦记的那件事，按真实历法起一局，解一卦。仅供娱乐，大凶也请吃好喝好。</p></header>' +
+      '<section class="sou-box">' +
+        '<div class="sou-form-row">' +
+          '<input id="qmQ" class="sou-input" maxlength="60" placeholder="例如：这份工作要不要继续？" aria-label="你想问的事">' +
+          '<button type="button" class="sou-btn" id="qmGo">起局问天</button>' +
+        '</div>' +
+        '<p id="qmErr" class="sou-err" role="alert" hidden></p>' +
+        '<div class="ai-row">' +
+          '<button type="button" class="sou-btn ghost xs" id="aiCfgBtn">✦ AI 解卦设置</button>' +
+          '<span class="ai-state" id="aiState"></span>' +
+        '</div>' +
+        '<div class="ai-panel" id="aiPanel" hidden>' +
+          '<div class="frow2"><label>接口地址（OpenRouter，支持浏览器直连）</label><input class="tin" id="aiBase" placeholder="https://openrouter.ai/api/v1/chat/completions"></div>' +
+          '<div class="frow2"><label>模型（默认已填免费模型）</label><input class="tin" id="aiModel" placeholder="nvidia/nemotron-3.5-lightning:free"></div>' +
+          '<div class="frow2"><label>API Key（只保存在这台设备的浏览器里）</label><input class="tin" id="aiKey" type="password" placeholder="粘贴你的 Key"></div>' +
+          '<button type="button" class="abtn" id="aiSave">保存配置</button>' +
+          '<p class="ai-note">已内置免费 AI 通道（OpenRouter 免费模型，所有访客开箱即用，每日限流）。想换成自己的模型或 Key，在下面填写保存即可覆盖默认。</p>' +
+        '</div>' +
+        '<div id="qmOut"></div>' +
+      '</section>';
+    try { qmCount = parseInt(localStorage.getItem('qm_count') || '0', 10) || 0; } catch (_) { qmCount = 0; }
+    var q = document.getElementById('qmQ');
+    q.value = qmLast ? qmLast.q : '这份工作要不要继续？';
+    document.getElementById('qmGo').addEventListener('click', function () {
+      qmRun(q.value.trim());
+    });
+    q.addEventListener('keydown', function (e) { if (e.key === 'Enter') qmRun(q.value.trim()); });
+    var aiCfgBtn = document.getElementById('aiCfgBtn');
+    var aiPanel = document.getElementById('aiPanel');
+    function aiRefreshState() {
+      var cfg = qmAiCfg();
+      if (cfg.key === QM_AI_BUILTIN.key) {
+        document.getElementById('aiState').textContent = '已接通内置免费 AI 通道';
+      } else {
+        document.getElementById('aiState').textContent = '已配置 · ' + (cfg.model || '自定义模型');
+      }
+    }
+    aiCfgBtn.addEventListener('click', function () {
+      aiPanel.hidden = !aiPanel.hidden;
+      if (!aiPanel.hidden) {
+        var cfg = qmAiCfg();
+        document.getElementById('aiBase').value = cfg.base || QM_AI_BUILTIN.base;
+        document.getElementById('aiModel').value = cfg.model || QM_AI_BUILTIN.model;
+        document.getElementById('aiKey').value = cfg.key || '';
+      }
+    });
+    document.getElementById('aiSave').addEventListener('click', function () {
+      var cfg = {
+        base: document.getElementById('aiBase').value.trim() || QM_AI_BUILTIN.base,
+        model: document.getElementById('aiModel').value.trim() || QM_AI_BUILTIN.model,
+        key: document.getElementById('aiKey').value.trim() || QM_AI_BUILTIN.key
+      };
+      try { localStorage.setItem('qm_ai_config', JSON.stringify(cfg)); } catch (_) {}
+      aiRefreshState();
+      aiPanel.hidden = true;
+      document.getElementById('aiState').textContent = '已保存 ✓ ' + document.getElementById('aiState').textContent;
+      setTimeout(function () { aiRefreshState(); }, 1500);
+    });
+    aiRefreshState();
+    qmRun(q.value);
+  }
+
+  var QM_AI_SYS = '你是一位民间奇门遁甲师傅，断卦直白接地气，带点江湖气但不吓唬人。根据盘面回答求测人的问题：先用一两句话下结论，再结合盘面依据展开，最后给一条可执行的建议。三百字左右。只使用盘面上给出的信息，不要编造盘上没有的符号；语气娱乐向，不必写免责声明。';
+  /* 内置免费 AI 配置：所有访客开箱即用（OpenRouter 免费模型，有限流）。
+     想换成自己的模型/Key：页面「✦ AI 解卦设置」里保存的个人配置会覆盖这里的默认值。 */
+  var QM_AI_BUILTIN = {
+    base: 'https://openrouter.ai/api/v1/chat/completions',
+    model: 'nvidia/nemotron-3.5-lightning:free',
+    key: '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'
+  };
+  function qmAiCfg() {
+    var cfg = null;
+    try { cfg = JSON.parse(localStorage.getItem('qm_ai_config') || 'null'); } catch (_) {}
+    if (!cfg || !cfg.key) cfg = { base: QM_AI_BUILTIN.base, model: QM_AI_BUILTIN.model, key: QM_AI_BUILTIN.key };
+    return cfg;
+  }
+  function buildAIPrompt(c) {
+    var lines = ['【所问】' + c.q];
+    lines.push('【起局】' + c.timeStr + '；四柱 ' + c.siZhu + '；' + c.jieStr + '，' + c.juStr + '；值符' + c.zhiFuStr + '，值使' + c.zhiShiStr + '；时旬空' + c.kongStr);
+    lines.push('【九宫】每宫：天盘干/地盘干，门，星，神：');
+    c.order.forEach(function (num) {
+      var cc = c.cell[num];
+      lines.push(QM_PALNAME[num] + '宫：天' + cc.tian + ' 地' + cc.di + '，' + (cc.door ? cc.door + '门' : '寄宫') + '，' + cc.star + '，' + (cc.god || '无') + (cc.kong ? '（空亡）' : '') + (cc.ma ? '（马星）' : ''));
+    });
+    lines.push('【格局】' + (c.patterns.length ? c.patterns.map(function (p) { return p[0] + '：' + p[1]; }).join('；') : '未见明显凶格'));
+    if (c.keYing) lines.push('【克应】「' + c.keYing + '」（天盘' + c.tianYs + '加地盘' + c.diYs + '）');
+    lines.push('【用神】' + c.ysName + '宫，因所问事项取「' + c.ysWhy + '」为用神');
+    return lines.join('\n');
+  }
+  function qmLoadHist() {
+    try { return JSON.parse(localStorage.getItem('qm_history') || '[]') || []; } catch (_) { return []; }
+  }
+  function qmSaveHist(c) {
+    var d = new Date();
+    var e = { date: (d.getMonth() + 1) + '-' + d.getDate(), q: c.q, samePal: c.samePal, dayPal: c.dayPal, shiPal: c.shiPal, ys: c.ys, shiDoor: c.shiDoor, kongPal: c.kongPal };
+    var h = qmLoadHist();
+    h.push(e);
+    if (h.length > 40) h = h.slice(-40);
+    try { localStorage.setItem('qm_history', JSON.stringify(h)); } catch (_) {}
+  }
+  function qmHistNarr(c, hist) {
+    if (!hist.length) return '这是本机记录的第一卦，暂无前卦可对照。从这一卦起，本机会记住每一次起局，供前后参照。';
+    var lines = [];
+    if (c.samePal) {
+      var run = 1;
+      for (var i = hist.length - 1; i >= 0; i--) { if (hist[i].samePal) run++; else break; }
+      if (run >= 2) lines.push('你和' + c.other + '已连续 ' + run + ' 卦同宫——连接稳定、持续，不是偶然一次的接触。');
+    } else if (hist[hist.length - 1].samePal) {
+      lines.push('上一卦还同宫，这一卦分处两宫——连接的节奏出现了变化。');
+    }
+    var prev = hist[hist.length - 1];
+    var curDoor = c.cell[c.shiPal] ? c.cell[c.shiPal].door : '';
+    if (prev.shiDoor && prev.shiDoor === curDoor) lines.push('连续两卦，事体宫都临' + curDoor + '门——这个重复出现的信号，就是当前最核心的状态。');
+    else lines.push('事体宫的门由上一卦的' + (prev.shiDoor || '—') + '门转为这一卦的' + (curDoor || '—') + '门——状态在流动。');
+    var recent = hist.slice(-4);
+    var kongDesc = recent.map(function (e) {
+      var wasKong = e.kongPal.indexOf(e.dayPal) !== -1 || e.kongPal.indexOf(e.shiPal) !== -1 || e.kongPal.indexOf(e.ys) !== -1;
+      return e.date + (wasKong ? '空' : '实');
+    }).join('、');
+    var allReal = !(c.cell[c.dayPal].kong || c.cell[c.shiPal].kong || c.cell[c.ys].kong);
+    lines.push('回看前几卦：' + kongDesc + '。今天' + (allReal ? '相关宫位都不空——事情从"虚"变成了"实"，之前的动作开始有回应。' : '仍有关键宫位落空，虚的部分要等出空才有结论。'));
+    return lines.join('');
+  }
+  function qmReport(c, hist) {
+    var rep = [];
+    var theme = QM_DOOR_THEME[c.shiDoor] || '事在运转中';
+    var shiCell = c.cell[c.shiPal];
+    var c1 = '先说结论：' + theme + '。';
+    if (c.domain === '感情' && c.cell[c.liuHePal] && c.cell[c.liuHePal].door === '开') {
+      c1 += '六合临开门' + (c.cell[c.liuHePal].ma ? '又带马星' : '') + '，感情通道是真的打开了。';
+    }
+    if (shiCell.kong) c1 += '但事体宫目前落空亡，结果还是"虚"的，需要等出空。';
+    else c1 += '事体宫不空，是实象——之前的动作开始落地了。';
+    rep.push(c1);
+    rep.push('【就你所问】你问的是「' + c.q + '」。' + c.hint);
+    rep.push('【盘面核对】' + c.timeStr + '。四柱：' + c.siZhu + '。' + c.jieStr + '，' + c.juStr + '。旬首：日' + c.dayXunStr + '，时' + c.shiXunStr + '。值符' + c.zhiFuStr + '，值使' + c.zhiShiStr + '。时空' + c.kongStr + '。');
+    var pos = '日干' + c.dayGanCh + '（你）→ 天盘' + c.dayGanCh + '在' + QM_PALNAME[c.dayPal] + '宫；时干' + c.shiGanCh + '（' + c.other + '）→ 天盘' + c.shiGanCh + '在' + QM_PALNAME[c.shiPal] + '宫。';
+    if (c.samePal) pos += '日干时干同为' + c.shiGanCh + '，同落' + QM_PALNAME[c.shiPal] + '宫——你与' + c.other + '同宫，连接直接而紧密。';
+    pos += '依所问方向，取「' + c.ysWhy + '」为用神，落' + c.ysName + '宫。';
+    rep.push('【用神定位】' + pos);
+    rep.push((c.samePal ? '【你和' + c.other + '同宫：' : '【事体宫：') + QM_PALNAME[c.shiPal] + '宫】' + shiCell.story);
+    if (c.zhiShiPalNum === c.shiPal && c.shiDoor) rep.push('值得注意的是：值使' + c.shiDoor + '门恰好落在这座宫——值使代表事情的整体走向，这正印证了上面的判断。');
+    if (c.ys !== c.shiPal) rep.push('【' + c.ysWhy + '宫：' + c.ysName + '宫】' + c.cell[c.ys].story);
+    var check = [[c.dayPal, '你'], [c.shiPal, c.other], [c.ys, c.ysWhy]];
+    if (c.domain === '感情' && c.liuHePal !== c.ys) check.push([c.liuHePal, '六合']);
+    var seenPal = {};
+    check = check.filter(function (o) {
+      if (seenPal[o[0]]) { seenPal[o[0]] += 1; return false; }
+      seenPal[o[0]] = 1;
+      return true;
+    });
+    var kongLines = check.map(function (o) {
+      return QM_PALNAME[o[0]] + '宫含' + (QM_PAL_BRANCHES[o[0]] || []).join('') + '，' + (c.cell[o[0]].kong ? '落空亡' : '不空');
+    }).join('；');
+    var allReal = check.every(function (o) { return !c.cell[o[0]].kong; });
+    rep.push('【空亡盘点】' + kongLines + '。' + (allReal ? '这一卦，相关的宫位都不空——事情从"虚"变成了"实"，之前的动作开始有回应。' : '仍有宫位落空——虚的部分要等出空才有结论。'));
+    rep.push('【与前卦对照】' + qmHistNarr(c, hist));
+    var rest = c.order.filter(function (p) { return p !== c.shiPal && p !== c.ys; });
+    rest.forEach(function (p) {
+      var cc = c.cell[p];
+      rep.push('【九宫全解·' + QM_PALNAME[p] + '宫（' + (QM_PALDIR[p] || '中') + '）】' + (c.ys === p || c.shiPal === p ? '' : '') + cc.story);
+    });
+    rep.push('【应期与方位】' + c.luckyTxt + c.yingTxt);
+    rep.push('【结语】' + c.concl + ' 本卦按真实历法排演，断语由规则生成，仅供娱乐参考。');
+    return rep;
+  }
+
   function setNav(key) {
     document.querySelectorAll('.nav a').forEach(function (a) {
       a.classList.toggle('active', a.getAttribute('data-nav') === key);
@@ -642,6 +1932,8 @@
     var h = location.hash;
     if (h.indexOf('#/post/') === 0) renderPost(parseInt(h.slice(7), 10));
     else if (h === '#/archive') renderArchive();
+    else if (h === '#/sou') renderSou();
+    else if (h === '#/qimen') renderQimen();
     else if (h === '#/about') renderAbout();
     else renderHome();
     window.scrollTo(0, 0);
